@@ -1,0 +1,50 @@
+plugins {
+    id 'com.android.application'
+    id 'com.google.gms.google-services'
+}
+
+def releaseKey = System.getenv('PULSE_KEY') ?: "${rootDir}/keys/pulse-upload.p12"
+def releasePasswordFile = System.getenv('PULSE_PASSWORD_FILE') ?: "${rootDir}/keys/password.txt"
+def releasePassword = file(releasePasswordFile).exists() ? file(releasePasswordFile).text.trim() : ''
+
+android {
+    namespace 'com.deva20045.pulsembbs'
+    compileSdk 35
+
+    defaultConfig {
+        applicationId 'com.deva20045.pulsembbs'
+        minSdk 23
+        targetSdk 34
+        versionCode 6
+        versionName '1.5'
+    }
+
+    signingConfigs {
+        release {
+            storeFile file(releaseKey)
+            storeType 'pkcs12'
+            storePassword releasePassword
+            keyAlias 'pulsembbs'
+            keyPassword releasePassword
+        }
+    }
+
+    buildTypes {
+        release {
+            signingConfig signingConfigs.release
+            minifyEnabled false
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_1_8
+        targetCompatibility JavaVersion.VERSION_1_8
+    }
+}
+
+dependencies {
+    implementation platform('com.google.firebase:firebase-bom:33.7.0')
+    implementation 'com.google.firebase:firebase-auth'
+    implementation 'com.google.firebase:firebase-firestore'
+    implementation 'com.google.android.gms:play-services-auth:21.3.0'
+}

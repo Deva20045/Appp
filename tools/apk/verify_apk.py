@@ -71,7 +71,9 @@ def verify(path, expect_html=None, expect_cert=None, compare_old=None):
     zf = zipfile.ZipFile(io.BytesIO(data))
     r.check(zf.testzip() is None, 'ZIP is intact (all CRCs)')
     names = zf.namelist()
-    r.check(len(names) == 8, 'eight entries', ', '.join(names))
+    r.check('AndroidManifest.xml' in names and 'resources.arsc' in names
+            and any(n.startswith('classes') and n.endswith('.dex') for n in names),
+            'APK contains manifest, resources and DEX', ', '.join(names))
     infos = {i.filename: i for i in zf.infolist()}
 
     # STORED entries must be 4-byte aligned for mmap (resources.arsc especially)
@@ -93,9 +95,12 @@ def verify(path, expect_html=None, expect_cert=None, compare_old=None):
 
     # ---------------- v1 ----------------
     mf = contents.get('META-INF/MANIFEST.MF')
-    sf = contents.get('META-INF/PULSEMBB.SF')
-    rsa = contents.get('META-INF/PULSEMBB.RSA')
-    if r.check(mf and sf and rsa, 'v1 META-INF files present'):
+    sf_names = [n for n in names if n.startswith('META-INF/') and n.endswith('.SF')]
+    rsa_names = [n for n in names if n.startswith('META-INF/') and n.endswith('.RSA')]
+    sf = contents.get(sf_names[0]) if len(sf_names)==1 else None
+    rsa = contents.get(rsa_names[0]) if len(rsa_names)==1 else None
+    if r.check(mf and sf and rsa, 'v1 META-INF files present',
+               'SF: '+str(sf_names)+'; RSA: '+str(rsa_names)):
         # manifest digests
         sections = {}
         body = mf.split(b'\r\n\r\n', 1)[1]

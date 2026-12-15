@@ -1,0 +1,47 @@
+{
+  "project_info": {
+    "project_number": "949699552843",
+    "project_id": "pulse-mbbs",
+    "storage_bucket": "pulse-mbbs.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:949699552843:android:4809b769faefe0b0b14fce",
+        "android_client_info": {
+          "package_name": "com.deva20045.pulsembbs"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "949699552843-0u74qsg5lc83tv07h4n9o6mf8bqj67op.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.deva20045.pulsembbs",
+            "certificate_hash": "95a8ee7375b04822cad0001d2cb9dc4805446042"
+          }
+        },
+        {
+          "client_id": "949699552843-2pcnf6onl64kt65u4jv9hsj3u4oghpkc.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBSfIurEvpm3OkCOgr2qf7CGLrkPWYhZfQ"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "949699552843-2pcnf6onl64kt65u4jv9hsj3u4oghpkc.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

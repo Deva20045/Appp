@@ -5,9 +5,9 @@ Everything needed to continue work on the PULSE MBBS offline app. Read this firs
 ## 1. What exists today
 
 - **Offline single-file web app**: `index.html` (19.1 MB) — 12 subjects, 3,665→**4,800 units**, **49,709 questions**, Subject→Chapter→Unit, quiz, mistakes/spaced Review tab, focus timer, notes, mock tests, flashcards, Light/Dark + accent themes, fully offline (fonts embedded).
-- **Android APK**: `PULSE-MBBS-offline.apk` — **versionName 1.4 / versionCode 5**, package `com.deva20045.pulsembbs`, minSdk 23 / target 34, only permission `VIBRATE`, signed v1/v2/v3 with certificate SHA-256 `41380ada09d0f07a002e44ae55373ba84f6cb2fca257cd120a5f8d57095367b8` (unchanged, so it installs over 1.3 and keeps progress). WebView loads the HTML through the `appassets.androidplatform.net` origin (no INTERNET permission).
-- **Live**: https://deva20045.github.io/MBBS/ (site) and https://deva20045.github.io/MBBS/PULSE-MBBS-offline.apk — both verified byte-identical to local files at publish time (commit `047fbb28` in `Deva20045/MBBS`, branch `main`, files at repo root).
-- Latest SHA256 (verify after any rebuild): `index.html` = `0c58ad84b21654ceb4ac42b4d7743f07f26184fad68a9e825acd16b79c7a64d4`,
+- **Currently present Android APK artifact**: `PULSE-MBBS-offline.apk` — **versionName 1.4 / versionCode 5**, package `com.deva20045.pulsembbs`, minSdk 23 / target 34, only permission `VIBRATE`, signed v1/v2/v3 with certificate SHA-256 `41380ada09d0f07a002e44ae55373ba84f6cb2fca257cd120a5f8d57095367b8`. It does **not** contain Firebase sync. The unreleased Android source is 1.5 / code 6. The installed artifact's WebView loads through `appassets.androidplatform.net` and has no INTERNET permission.
+- **Previously published site/APK**: https://deva20045.github.io/MBBS/ and https://deva20045.github.io/MBBS/PULSE-MBBS-offline.apk were verified byte-identical at publish time (commit `047fbb28` in `Deva20045/MBBS`, branch `main`, files at repo root). No new publish is claimed for this turn.
+- Current local SHA256: `index.html` = `29c647fc2f15058da12e721b51e8ecc1943a48af6c7bb80dd023df98d4377eb8`,
   APK = `13ac313684bfe68edc9b40de78943a95fa7d599adc787e3625fef5b17ae8ff9e`.
 
 ### Features added late in the project (shipped unless noted)
@@ -71,12 +71,12 @@ tools/context-recovery-report.json   audit of the peds recovery run
 tools/sources/                 source material: *-app.html (repo-published apps),
                                {medv1,aneesh,gyne}-data.json (extracted chapter data),
                                {medv2,medv3,obg}.html (original subject pages), pharm-app.html
-tools/apk/build.sh             full Android build+sign pipeline (run this to make the APK)
-tools/apk/sign_apk.py          repack + re-sign WITHOUT the SDK (self-tested; needs asn1crypto)
-tools/apk/verify_apk.py        independent v1/v2/v3 verifier (calibrate on a known-good APK)
-tools/apk/repack.sh            wrapper: swap the web payload and re-sign an existing APK
-tools/apk/setup-sdk.py         downloads official Build-Tools 34 + Platform 34 to /tmp
-tools/apk/app/src/main/...     AndroidManifest.xml (versionCode 4 / 1.3), styles, icon, MainActivity.java
+tools/apk/build.sh             Gradle Firebase build+sign pipeline (JDK17/SDK35 + original key)
+tools/apk/sign_apk.py          repack + re-sign WITHOUT the SDK for HTML-only changes (not native changes)
+tools/apk/verify_apk.py        independent v1/v2/v3 verifier; supports Gradle APKs and repacked APKs
+tools/apk/repack.sh            HTML-only wrapper; cannot include native Firebase Auth/Firestore code
+tools/apk/setup-sdk.py         legacy manual SDK downloader; not sufficient for the Gradle Firebase build
+tools/apk/app/src/main/...     AndroidManifest.xml (permissions/components); version 1.5/code 6 comes from app/build.gradle
 tools/apk/keys/pulse-upload.p12 + keys/password.txt   ★ SIGNING KEY — REQUIRED FOR ALL FUTURE UPDATES
 tools/apk/README.md            build/transfer/signing notes
 tools/apk/smoke-android-js.js  headless Chromium test with simulated PulseAndroid bridge
@@ -91,12 +91,12 @@ Not included / ephemeral: `/tmp` (wipes between sessions — SDK, node_modules, 
 # HTML
 python3 tools/app/assemble.py pulse-mbbs.html && cp pulse-mbbs.html index.html
 
-# Tests (need: npm i playwright; npx playwright install chromium;
-#          sudo npx playwright install-deps chromium   ← libnspr4 missing otherwise)
+# Tests (need Playwright + Chromium; for the simulated native cloud bridge, also run)
 node tools/test-ui.js
 node tools/test-new-content.js
 node tools/test-rich-questions.js
 node tools/apk/smoke-android-js.js
+node tools/test-cloud-sync.js
 
 # If Playwright's own browser download is blocked, drive any Chromium instead:
 #   PW_EXE=/path/to/chromium LD_LIBRARY_PATH=/path/to/nss-libs node tools/test-ui.js
@@ -105,15 +105,14 @@ node tools/apk/smoke-android-js.js
 # PULSE_HTML=file:///path/to/index.html overrides the page under test.
 # The suites now default to <repo>/index.html, so they work from any clone.
 
-# APK (self-fetches SDK to /tmp if missing; javac/keytool from /usr/lib/jvm/jdk-11)
+# Firebase-enabled APK (JDK 17 + Gradle 8.9+ + Android SDK 35; original key required)
+# Publish tools/apk/firestore.rules in Firebase before attempting cloud sync.
 bash tools/apk/build.sh
-/tmp/pulse-mbbs-android-sdk/build-tools/android-14/apksigner verify --verbose PULSE-MBBS-offline.apk
+python3 tools/apk/verify_apk.py PULSE-MBBS-offline.apk --expect-html index.html \
+  --expect-cert 41380ada09d0f07a002e44ae55373ba84f6cb2fca257cd120a5f8d57095367b8
 
-# APK without a JDK / without the SDK download (repack + re-sign the previous APK):
-# restore the keys first, then
-PYTHON=/path/to/python VERSION_NAME=1.4 VERSION_CODE=5 bash tools/apk/repack.sh
-# and verify independently (works on any APK, no SDK needed):
-python3 tools/apk/verify_apk.py PULSE-MBBS-offline.apk --expect-html index.html
+# The no-JDK repack path is only valid for HTML-only changes; it cannot include
+# native Firebase Auth/Firestore code and must not be used for this release.
 ```
 
 `/tmp/node_modules/playwright` disappears between sessions — reinstall it for tests.
@@ -226,3 +225,29 @@ Re-check upstream before content work: `pushed_at` per repo; questions diff by `
   or paste their contents. Restore: `base64 -d pulse-upload.p12.b64.txt > tools/apk/keys/pulse-upload.p12 && chmod 600 ...` + password.txt beside it.
 - Publishing the app (index.html + APK) to the MBBS site still requires a fresh fine-grained token
   with Contents Read & Write on Deva20045/MBBS — see §4. Do not reuse tokens seen in chat.
+
+## 10. Unreleased change — Android-only Google account sync (source in progress)
+
+The user approved optional Google sign-in and private cross-device progress sync **inside the Android APK only** (no webpage login). Firebase project `pulse-mbbs` is on Spark; user reports Firestore is ready. Google provider is enabled. Project's Android package is `com.deva20045.pulsembbs`, with release SHA-1 `95:A8:EE:73:75:B0:48:22:CA:D0:00:1D:2C:B9:DC:48:05:44:60:42` and SHA-256 `41380ADA09D0F07A002E44AE55373BA84F6CB2FCA257CD120A5F8D57095367B8`. Public Web client ID (not a secret) is configured in `MainActivity.java`; never copy the Web client secret into the app or repo.
+
+Source work currently adds:
+- Native Firebase Auth Google sign-in + Firestore progress snapshot in `tools/apk/app/src/main/java/.../MainActivity.java`; native callbacks include the Firebase UID so late responses from a previous account are ignored.
+- Android-only account/sync controls, debounced local-to-cloud writes, explicit conflict choices, and cloud-payload fingerprint validation before restore in `tools/app/app.js`.
+- Android INTERNET permission for native Firebase SDK only; WebView still blocks network requests; lessons/local progress stay offline-first.
+- Firebase Android config at `tools/apk/app/google-services.json`; Gradle files under `tools/apk/`; owner-only Firestore rule source at `tools/apk/firestore.rules`.
+- Local config inspection: the type-1 Android OAuth entry matches package `com.deva20045.pulsembbs` and the known release SHA-1; the type-3 Web OAuth client matches the ID in `MainActivity.java`. This is a static config consistency check, not proof that Google sign-in works; Firebase console settings and a real device still need validation.
+
+**This source is not a tested release.** The root `PULSE-MBBS-offline.apk` is still 1.4 / code 5 (sha256 `13ac313684bfe68edc9b40de78943a95fa7d599adc787e3625fef5b17ae8ff9e`) and does not contain this work. The new source `index.html` is sha256 `29c647fc2f15058da12e721b51e8ecc1943a48af6c7bb80dd023df98d4377eb8`; its bank is byte-identical to `tools/bank.json`. Headless JS syntax/assembly checks, `test-ui`, `test-new-content`, `test-rich-questions`, `smoke-android-js`, and the simulated bridge test `test-cloud-sync.js` pass. The Java file passes a syntax parser only, not a compiler. Current sandbox has no `java`, `javac`, Gradle, or Android SDK. The original PKCS#12 and password have now been restored locally under ignored `tools/apk/keys/`, opened successfully, and matched against the existing release certificate; these sensitive files are not tracked. The new Firebase Android code has not compiled, the APK has not been rebuilt, and no device test was run. Do not claim login/sync works yet. Before shipping: provide JDK 17 + Gradle 8.9+ + Android SDK 35/Build-Tools, build release 1.5/code 6 using the restored original key, deploy `tools/apk/firestore.rules` in Firebase, validate Google sign-in and two-device sync on real devices, then run the independent APK verifier.
+
+Firebase sync rules expected in the console are in `tools/apk/firestore.rules`; until those rules are published, Firestore correctly denies app reads/writes. Free Spark quotas apply; do not upgrade to Blaze for this feature.
+
+### Follow-up validation (2026-10-29)
+
+- Updated Android Settings copy to clearly say that local progress is the default, account sign-in is optional, internet is only needed for cloud sync, and studying continues offline.
+- Removed `package`, version overrides, and `<uses-sdk>` from the source manifest so Gradle `namespace` / `defaultConfig` is authoritative; `app/build.gradle` specifies package `com.deva20045.pulsembbs`, version 1.5/code 6, minSdk 23, target 34.
+- Added cloud fingerprint verification before data import, reject corrupt/malformed cloud documents instead of treating them as empty, and include Firebase UID on native cloud callbacks so responses from a signed-out account cannot affect the current account.
+- Reassembled `index.html`. Current source HTML SHA-256 is `29c647fc2f15058da12e721b51e8ecc1943a48af6c7bb80dd023df98d4377eb8`; embedded bank equality with `tools/bank.json` passed.
+- Final re-run passed: `node --check`, `bash -n tools/apk/build.sh`, Python compilation of `verify_apk.py`, Java syntax parsing (not compilation), APK verifier on the existing (old) APK, `test-ui.js`, `test-new-content.js`, `test-rich-questions.js`, `smoke-android-js.js`, `test-cloud-sync.js`, embedded-bank equality, and `git diff --check`. These do not replace Android compilation, Firebase deployment, or real-device testing.
+- User-provided original `pulse-upload.p12.b64.txt` and `password.txt` were decoded/copied to `tools/apk/keys/` with mode 0600. The keystore opened successfully, and its certificate SHA-256 matches `41380ada09d0f07a002e44ae55373ba84f6cb2fca257cd120a5f8d57095367b8`; both files are Git-ignored. `tools/apk/build.sh` was retried and still stops before Gradle because JDK 17+ is not installed.
+- For the Android-only user, prepared `.github/workflows/android-release.yml` to build/sign on GitHub Actions and upload the APK as a 14-day artifact. It is currently local/unpushed. It expects encrypted repository secrets `PULSE_SIGNING_KEY_B64` and `PULSE_SIGNING_PASSWORD`, uses pinned actions, and cleans signing files from the runner. YAML parse passed.
+- User authorized the cloud build, secrets, and current-branch push. `gh repo view` works, but `gh secret list --repo Deva20045/Appp` returned HTTP 403 `Resource not accessible by integration`; no secrets have been uploaded and nothing has been pushed. Reconnect GitHub in Arena with repo Actions-secrets write access (and current-branch contents write), then set both secrets and push the active branch. Do not expose the secret values in chat.

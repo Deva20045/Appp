@@ -1,0 +1,72 @@
+name: Build Android release APK
+
+on:
+  push:
+    branches:
+      - 'arena/a342ac6a-appp'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Check out current branch
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3 # v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@9fc6c4e9069bf8d3d10b2204b1fb8f6ef7065407 # v3
+
+      - name: Install Android platform and build tools
+        run: sdkmanager --install "platforms;android-35" "build-tools;35.0.0"
+
+      - name: Set up Gradle 8.9
+        uses: gradle/actions/setup-gradle@ed408507eac070d1f99cc633dbcf757c94c7933a # v4
+        with:
+          gradle-version: '8.9'
+
+      - name: Restore signing files from encrypted repository secrets
+        env:
+          PULSE_SIGNING_KEY_B64: ${{ secrets.PULSE_SIGNING_KEY_B64 }}
+          PULSE_SIGNING_PASSWORD: ${{ secrets.PULSE_SIGNING_PASSWORD }}
+        run: |
+          set -euo pipefail
+          if [[ -z "${PULSE_SIGNING_KEY_B64:-}" || -z "${PULSE_SIGNING_PASSWORD:-}" ]]; then
+            echo '::error::Configure PULSE_SIGNING_KEY_B64 and PULSE_SIGNING_PASSWORD as repository Actions secrets.'
+            exit 1
+          fi
+          install -d -m 700 tools/apk/keys
+          printf '%s' "$PULSE_SIGNING_KEY_B64" | base64 --decode > tools/apk/keys/pulse-upload.p12
+          printf '%s\n' "$PULSE_SIGNING_PASSWORD" > tools/apk/keys/password.txt
+          chmod 600 tools/apk/keys/pulse-upload.p12 tools/apk/keys/password.txt
+
+      - name: Build and sign APK
+        run: bash tools/apk/build.sh
+
+      - name: Remove signing material from runner workspace
+        if: always()
+        run: rm -f tools/apk/keys/pulse-upload.p12 tools/apk/keys/password.txt
+
+      - name: Independently verify APK contents and signing certificate
+        run: |
+          python3 -m pip install --quiet asn1crypto cryptography
+          python3 tools/apk/verify_apk.py PULSE-MBBS-offline.apk \
+            --expect-html index.html \
+            --expect-cert 41380ada09d0f07a002e44ae55373ba84f6cb2fca257cd120a5f8d57095367b8
+
+      - name: Upload APK for download on Android
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: PULSE-MBBS-offline-1.5-code-6
+          path: PULSE-MBBS-offline.apk
+          if-no-files-found: error
+          retention-days: 14
