@@ -2,12 +2,62 @@
 
 Everything needed to continue work on the PULSE MBBS offline app. Read this first.
 
+## Signing/repository correction — current, 2026-12-15
+
+The user clarified that **Appp is the app repository** and the original signing
+material is already in **Appp GitHub Actions secrets**. Do not ask them to upload
+keys or move to a new repository to build. `.github/workflows/android-release.yml`
+already restores `PULSE_SIGNING_KEY_B64` / `PULSE_SIGNING_PASSWORD`, installs the
+Android toolchain, builds/signs/verifies, removes secrets, commits the verified APK
+to its triggering branch and uploads an artifact. Previous successful runs were
+verified with `gh run list`. `gh secret list` returned 403 (integration permission),
+which is not evidence that secrets are missing. No secret values were accessed.
+
+Prepared version **1.6 / code 7** in Gradle and workflow verification/artifact labels;
+added web reassembly/audit/editorial-integrity checks before signing. This supersedes
+the earlier claims below that missing local signing files blocked all release paths.
+Build **succeeded** in GitHub Actions run
+https://github.com/Deva20045/Appp/actions/runs/49469635638 for source commit
+`d85556746d83af9628831a9798260758a76f4b18`. The workflow restored the signing
+secrets, signed and verified version 1.6/code 7 and committed the APK to this branch
+as `72723e7`. Fast-forwarded that bot commit locally and independently confirmed
+embedded HTML equality. APK SHA-256:
+`71345613260001965b358364ea90706de949de05366116ac3a1707a46069380a`.
+Current HTML SHA-256:
+`2a024bf824102bd3f8ea7d572c0f4b3b515e895fcd665cd0ec32d97e1855e305`.
+Only this session branch has been pushed; no main merge or website deployment.
+Native-device/Google sign-in testing remains outstanding.
+Do not switch branches or treat the separate historical `/MBBS/` site as the Android
+build repository. `tools/RELEASE-STATUS.md` contains the corrected build path.
+
+## Local study-flow update — 2026-12-15 (not published / APK not rebuilt)
+
+- Reassembled `index.html` from `tools/app/app.js` + shell + bank plus the 33 recorded editorial revisions. Still **12 subjects / 4,800 units / 49,709 questions**. HTML SHA-256: `2a024bf824102bd3f8ea7d572c0f4b3b515e895fcd665cd0ec32d97e1855e305`.
+- Default Fisher–Yates MCQ option shuffling; original indices remain authoritative for scoring, answer highlighting, keyboard shortcuts, snapshots and results. A question's order persists across redraw/reload and preference changes. Conservatively preserve source order for position-dependent option wording. Matching answer-bank chips also shuffle.
+- **Settings → Quiz options → Recall before options**: optional harder practice that initially hides choices (including from letter/number shortcuts). Mock tests keep choices visible. No distractors were rewritten or padded; 32 correct choices were shortened using their existing source wording, and one contradictory EXCEPT stem was repaired (see `tools/option-revisions.json`); random order does **not** fix answer-length clues. Clinical/source-checked distractor review remains outstanding.
+- **Flashcard completion**: summary of unique latest grades and unrated cards, Next unit with explicit next-chapter naming, Redo deck, Repeat hard/unrated, Chapters/Done. Final-unit and multi-unit/multi-subject decks do not suggest an arbitrary next unit.
+- Whole-unit card decks unlock the next unit through `S.cardsDone`, without awarding MCQ mastery/XP. Partial decks do not unlock it. Card completion is traversal, not proof of correct recall; unrated cards are shown explicitly.
+- `S.activeCards` saves card position/ratings; latest session (`S.resumeMode`) resumes on reload, and both saved quiz/card sessions remain reachable from Home. New state fields survive normal JSON backup/restore and native cloud JSON flows; reset clears in-memory sessions too.
+- Added Home due-revision shortcut and MCQ results **Retry mistakes / skipped** scoped to the finished session.
+- Read-only reproducible option audit: `python3 tools/audit-options.py` → `tools/OPTION-AUDIT.md`. 49,155 MCQs; **56.5% first-correct**, **55.3% longest-correct including ties**, **40.0% uniquely longest**; 0 invalid MCQ key/option structures. Not a medical correctness audit.
+- Tests passed: `tools/test-study-upgrade.js` (new), `test-ui.js`, `test-new-content.js`, `test-rich-questions.js`, `test-cloud-sync.js`, and `tools/apk/smoke-android-js.js` (offline browser with native bridge stubs, **not** an Android-device test). Test-only dependencies installed under `/tmp`; standard browser download was blocked, so used npm `@sparticuz/chromium` binary with `PW_EXE=/tmp/chromium` and `LD_LIBRARY_PATH=/tmp/al2023/lib:/tmp/chrom/lib`.
+- **No GitHub publish, commit or push performed. APK unchanged.** Current APK SHA-256 observed in this checkout: `e2da8f644e6d525b1085f6202c56a8331db6292ea985effd30c0f19568c07978` (differs from the older recorded hash below). This session did not verify that artifact's native version/signature. The signing keystore/password are absent from `tools/apk/keys/` in this checkout; **do not generate replacement signing material** or change the package. Java/Android SDK also unavailable here. Rebuild/repack with the original external signing material before distributing an updated APK.
+
+### Follow-up: source-backed first pass and release preparation
+
+- User selected **both** source-backed options work and web/APK release preparation.
+- `tools/option-revisions.json` records **33** source-verified changes: 32 correct-choice editorial reductions and one contradictory EXCEPT stem fix. Two stems changed in total. All distractors, answer indices and explanations unchanged; original records and source question IDs retained. Upstream Surgery and ORTHO files were read via GitHub API and their immutable commit/file hashes recorded. Pharmacology uses the existing local source.
+- `tools/test-option-revisions.py` passes: exact original-bank reconstruction, no unrecorded bank edits, stable counts, and assembled-bank equality. In the revised 33-record set, longest-correct decreased **33 → 19**, answer-text characters **2,888 → 979**. Not a bank-wide clinical distractor rewrite.
+- All five browser suites and offline native-bridge smoke test rerun successfully after the bank changes.
+- `tools/prepare-web-release.py` produces `PULSE-MBBS-web-update.zip` with offline HTML, release status, audit, revision provenance and checksums. It **excludes APKs and signing material**.
+- `tools/RELEASE-STATUS.md` lists the remaining blockers and next steps. GitHub API confirms `Deva20045/MBBS` Pages uses `main` at `/`; this checkout is `Deva20045/Appp` and session work is restricted to its current branch, so no deployment to MBBS was attempted. Do not publish a substitute Appp site. Original signing files and Android toolchain remain absent. No commit/push/PR/release made.
+
 ## 1. What exists today
 
 - **Offline single-file web app**: `index.html` (19.1 MB) — 12 subjects, 3,665→**4,800 units**, **49,709 questions**, Subject→Chapter→Unit, quiz, mistakes/spaced Review tab, focus timer, notes, mock tests, flashcards, Light/Dark + accent themes, fully offline (fonts embedded).
 - **Currently present Android APK artifact**: `PULSE-MBBS-offline.apk` — **versionName 1.4 / versionCode 5**, package `com.deva20045.pulsembbs`, minSdk 23 / target 34, only permission `VIBRATE`, signed v1/v2/v3 with certificate SHA-256 `41380ada09d0f07a002e44ae55373ba84f6cb2fca257cd120a5f8d57095367b8`. It does **not** contain Firebase sync. The unreleased Android source is 1.5 / code 6. The installed artifact's WebView loads through `appassets.androidplatform.net` and has no INTERNET permission.
 - **Previously published site/APK**: https://deva20045.github.io/MBBS/ and https://deva20045.github.io/MBBS/PULSE-MBBS-offline.apk were verified byte-identical at publish time (commit `047fbb28` in `Deva20045/MBBS`, branch `main`, files at repo root). No new publish is claimed for this turn.
-- Current local SHA256: `index.html` = `29c647fc2f15058da12e721b51e8ecc1943a48af6c7bb80dd023df98d4377eb8`,
+- Previously recorded SHA256 (superseded by the local-update note above): `index.html` = `29c647fc2f15058da12e721b51e8ecc1943a48af6c7bb80dd023df98d4377eb8`,
   APK = `13ac313684bfe68edc9b40de78943a95fa7d599adc787e3625fef5b17ae8ff9e`.
 
 ### Features added late in the project (shipped unless noted)

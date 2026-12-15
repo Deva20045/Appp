@@ -17,3 +17,6 @@ __pycache__/
 .gradle/
 tools/apk/app/build/
 local.properties
+
+# Downloadable web handoff, reproducible via tools/prepare-web-release.py
+PULSE-MBBS-web-update.zip

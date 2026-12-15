@@ -24,6 +24,7 @@ const subjectById = id => SUBJECTS.find(s=>s.id===id);
 function viewSubjectId(v){
   if (v.s && subjectById(v.s)) return v.s;
   if ((v.v==='quiz'||v.v==='results') && run && run.s) return run.s;
+  if ((v.v==='cards'||v.v==='cardsdone') && typeof cardRun!=='undefined' && cardRun && cardRun.s) return cardRun.s;
   return null;
 }
 
@@ -40,7 +41,7 @@ const ACCENTS = {
   slate:  {name:'Slate',  accent:'#3A4148', ecg:'#5A646C', a1:'#5A646C', a2:'#3C4349', ball:'#545C64', ball2:'#3B4248'}
 };
 const DEFAULT = {xp:0, streak:0, lastDay:null, done:{}, wrong:{}, flags:{}, srs:{}, last:null, unlockAll:false,
-  prefs:{theme:'light', accent:'maroon', fs:2, haptics:true, goal:50}, log:{}, subStats:{}, tests:[], mock:null,
+  prefs:{theme:'light', accent:'maroon', fs:2, haptics:true, goal:50, shuffleOpts:true, recallFirst:false}, log:{}, subStats:{}, tests:[], mock:null,
   notes:{}, edits:{}, unitStats:{}, time:{}, pace:{n:0, ms:0}};
 /* Personal corrections: original bank and question keys are never mutated. */
 let editDraft = null;
@@ -177,10 +178,10 @@ function setCloudStatus(status, detail){
 let cloudStatusDetail='';
 function hasLocalProgress(o){
   if(!o || typeof o!=='object') return false;
-  return (o.xp||0)>0 || (o.streak||0)>0 || !!o.active || !!o.last || !!o.unlockAll
+  return (o.xp||0)>0 || (o.streak||0)>0 || !!o.active || !!o.activeCards || !!o.last || !!o.unlockAll
     || (o.pace&&o.pace.n>0) || (o.mock&&JSON.stringify(o.mock)!=='null')
     || (o.prefs&&JSON.stringify(o.prefs)!==JSON.stringify(DEFAULT.prefs))
-    || ['done','wrong','flags','srs','notes','edits','log','subStats','tests','unitStats','time'].some(k=>o[k] && Object.keys(o[k]).length>0);
+    || ['done','cardsDone','wrong','flags','srs','notes','edits','log','subStats','tests','unitStats','time'].some(k=>o[k] && Object.keys(o[k]).length>0);
 }
 function localCloudFingerprint(json){
   try{ return nativeCloudAvailable() && typeof window.PulseAndroid.progressFingerprint==='function'
@@ -516,7 +517,7 @@ function findUnitByAbs(s, idx){
   return -1;
 }
 function nextUnitIdx(s){ const u=s.d.u; for(let i=0;i<u.length;i++) if(!S.done[uArr(s,u[i])]) return i; return -1; }
-function unlocked(s,i){ if(S.unlockAll) return true; if(i===0) return true; return !!S.done[uArr(s,s.d.u[i-1])]; }
+function unlocked(s,i){ if(S.unlockAll) return true; if(i===0) return true; return !!(S.done[uArr(s,s.d.u[i-1])] || (S.cardsDone||{})[uArr(s,s.d.u[i-1])]); }
 function touchStreak(){
   const d = new Date().toDateString();
   if(S.lastDay === d) return;
@@ -578,6 +579,7 @@ function render(){
     : v.v==='chapter' || v.v==='guide' ? 'Chapter '+String(sv.d.c[v.c!=null?v.c:unitOf(v)[0]][0]).padStart(2,'0')
     : v.v==='quiz' ? (run ? run.title : 'Quiz')
     : v.v==='cards'   ? (cardRun ? cardRun.title : 'Flashcards')
+    : v.v==='cardsdone' ? (cardRun ? cardRun.title : 'Flashcards')
     : v.v==='results' ? 'Results'
     : v.v==='search' ? 'Search' : (sv ? sv.name : 'PULSE'));
   elTop.className = (v.v==='home' ? '' : 'bar');
@@ -594,12 +596,13 @@ function render(){
     : v.v==='revsub'   ? viewRevSub(sv)
     : v.v==='test'     ? viewTest()
     : v.v==='cards'    ? viewCards()
+    : v.v==='cardsdone' ? viewCardsDone()
     : v.v==='search'   ? viewSearch(v.q)
     : viewHome();
   app.innerHTML = html + (sheetOpen ? settingsSheet() : '');
 
   // tab bar
-  const hide = v.v==='quiz' || v.v==='cards';
+  const hide = v.v==='quiz' || v.v==='cards' || v.v==='cardsdone';
   tabsEl.classList.toggle('hide', hide);
   [...tabsEl.querySelectorAll('.tab')].forEach(b=>b.classList.toggle('on', b.dataset.tab===tab));
   const due = dueKeys().length, mis = Object.keys(S.wrong).length;
@@ -619,11 +622,19 @@ function render(){
 function viewHome(){
   const done = Object.keys(S.done).length;
   let cont = '';
-  if (run && !run.done && S.active){
+  if (S.active && S.active.items && S.active.items.length){
+    const run = S.active;
     const rs = run.s!=null ? subjectById(run.s) : null;
     cont = '<button class="subcard" data-resume-quiz="1" style="border-color:#E8DCC6;background:#FFFDF7">'
       + '<span class="ico" style="background:'+(rs?icobg(rs):'var(--accA1)')+'">'+(rs?rs.em:'\u25b6')+'</span>'
       + '<span class="tt"><b>'+esc(run.title||'Resume quiz')+'</b><span>Continue \u00b7 question '+(run.idx+1)+' of '+run.items.length+(run.answered?' \u00b7 '+run.correct+' correct':'')+'</span></span>'
+      + '<span class="rt"><svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M9 5l7 7-7 7"/></svg></span></button>';
+  } else if (S.activeCards && S.activeCards.items && S.activeCards.items.length){
+    const cardRun = S.activeCards;
+    const rs = cardRun.s!=null ? subjectById(cardRun.s) : null;
+    cont = '<button class="subcard" data-resume-cards="1" style="border-color:#E8DCC6;background:#FFFDF7">'
+      + '<span class="ico" style="background:'+(rs?icobg(rs):'var(--accA1)')+'">'+(rs?rs.em:'\u25b6')+'</span>'
+      + '<span class="tt"><b>'+esc(cardRun.title||'Resume flashcards')+'</b><span>Continue \u00b7 card '+(cardRun.i+1)+' of '+cardRun.items.length+'</span></span>'
       + '<span class="rt"><svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M9 5l7 7-7 7"/></svg></span></button>';
   } else if (S.last && subjectById(S.last.s)){
     const s = subjectById(S.last.s), u = s.d.u[S.last.i];
@@ -632,6 +643,11 @@ function viewHome(){
       + '<span class="tt"><b>'+esc(u[2])+'</b><span>Continue · '+esc(s.name)+' · '+u[6]+' questions left</span></span>'
       + '<span class="rt"><svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M9 5l7 7-7 7"/></svg></span></button>';
   }
+  const dueN = dueKeys().length;
+  const dueCard = dueN ? '<button class="subcard" data-srs-drill="1" style="border-color:#E8DCC6;background:#FFFDF7">'
+    + '<span class="ico" style="background:var(--accA1)">\u21bb</span>'
+    + '<span class="tt"><b>'+dueN+' due for revision</b><span>Spaced revision \u00b7 tap to revise now</span></span>'
+    + '<span class="rt"><svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M9 5l7 7-7 7"/></svg></span></button>' : '';
   const t = todayStats(), goal = prefs().goal || 50;
   const qd = qotdKey(), qsub = subjectById(qd.sid);
   const qs = qsub, qtext = qsub ? effectiveQ(qsub.id,qd.qi)[0] : '';
@@ -652,6 +668,8 @@ function viewHome(){
         + '<b>'+esc(qs ? qs.name : 'PULSE')+'</b><span>'+esc(qotdExcerpt(qtext, 58))+'</span></button>'
     + '</div>'
     + (cont ? cont : '')
+    + (S.active && S.activeCards ? '<button class="btn ghost full" data-resume-cards="1">Resume flashcards</button>' : '')
+    + dueCard
     + '<div class="sechead"><i></i><h2>Subjects</h2><em>'+num(totUnits())+' units · '+num(totQs())+' Q</em></div>'
     + '<div class="list">' + (function(){
         const groups = [], gi = {};
@@ -810,7 +828,7 @@ function focusEl(){ let el = document.getElementById('focusPill');
   return el; }
 function focusPaint(){
   const v = cur();
-  const hidden = (v.v==='quiz' || v.v==='cards' || sheetOpen);
+  const hidden = (v.v==='quiz' || v.v==='cards' || v.v==='cardsdone' || sheetOpen);
   const el = focusEl();
   if (hidden || !focus){ el.style.display='none'; return; }
   el.style.display = 'flex';
@@ -874,7 +892,7 @@ function buildRun(items, title, opts){
   opts = opts||{};
   run = { title:title, items:items, idx:0, correct:0, answered:0, xp:0, log:[], startTs:Date.now(), qStart:Date.now(),
           s:(opts.s||null), i:(opts.i!=null?opts.i:null), mode:opts.mode||'unit', done:false, rated:{}, qtime:0,
-          draft:'', match:null, msel:null };
+          draft:'', match:null, msel:null, morder:null };
   noteOpen = false;
   persistRun();
 }
@@ -890,7 +908,39 @@ function resultsNextIdx(){
   return (cur+1 < s.d.u.length) ? cur+1 : -1;
 }
 function persistRun(){
-  try{ if(run && !run.done) S.active = JSON.parse(JSON.stringify(run)); else delete S.active; save(); }catch(e){}
+  try{ if(run && !run.done) S.resumeMode='quiz'; if(run && !run.done) S.active = JSON.parse(JSON.stringify(run)); else delete S.active; save(); }catch(e){}
+}
+/* ---------- tough options: shuffled answer positions ----------
+   Audit (49,155 MCQs): 56.5% correct in option 1, 55.3% longest-is-correct
+   (Pharm 98.7% first, Surgery 96.0% first). Shuffling at display time makes
+   the correct position uniform without inventing questions or touching the bank. */
+function shuffleArr(a){ const x=a.slice(); for(let i=x.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); const tmp=x[i]; x[i]=x[j]; x[j]=tmp; } return x; }
+function shuffleEnabled(){ return prefs().shuffleOpts!==false; }
+// Keep position-dependent source wording intact rather than silently changing meaning.
+function orderSensitive(q){
+  return /\b(?:all|none|both)\s+(?:of\s+)?(?:the\s+)?(?:above|below)\b|\b(?:options?|answers?)\s*\(?[A-D1-4]\)?\b|\bboth\s+[A-D]\s+(?:and|&)\s+[A-D]\b/i.test([q[0]].concat(q[1]||[]).join(' '));
+}
+function recallHidden(it,q,answered){
+  return !answered && run && run.mode!=='test' && prefs().recallFirst && !isRichQ(q) && !it.optionsShown;
+}
+function getOptOrder(it, q){
+  const n = Array.isArray(q[1]) ? q[1].length : 0;
+  if(!n) return [];
+  const identity = []; for(let i=0;i<n;i++) identity.push(i);
+  if(!it) return identity;
+  const ok = Array.isArray(it.order) && it.order.length===n && it.order.slice().sort((a,b)=>a-b).join(',')===identity.join(',');
+  if(!ok){ it.order = shuffleEnabled() && !orderSensitive(q) ? shuffleArr(identity) : identity; try{ persistRun(); }catch(e){} }
+  return it.order;
+}
+function getMatchOrder(q){
+  const m = qMeta(q) || {};
+  const n = Array.isArray(m.right) ? m.right.length : 0;
+  if(!n) return [];
+  const identity = []; for(let i=0;i<n;i++) identity.push(i);
+  if(!run) return identity;
+  const ok = Array.isArray(run.morder) && run.morder.length===n && run.morder.slice().sort((a,b)=>a-b).join(',')===identity.join(',');
+  if(!ok){ run.morder = shuffleEnabled() ? shuffleArr(identity) : identity; try{ persistRun(); }catch(e){} }
+  return run.morder;
 }
 function restoreActive(){
   const a = S && S.active;
@@ -956,6 +1006,7 @@ function viewQuiz(){
     + '<div class="qtop">'
       + (test ? '<span class="chip">MOCK TEST</span>' : '<span class="chip">'+esc(s.name)+'</span>')
       + '<span class="chip fmt">'+fmtLabel(q[4])+'</span>'
+      + (!isRichQ(q) ? '<span class="chip">'+(orderSensitive(q)?'Source order':(getOptOrder(it,q).some((n,i)=>n!==i)?'Shuffled':'Options'))+'</span>' : '')
       + (q[6] && (!u || q[6]!==u[2]) ? '<span class="chip sec">'+esc(q[6])+'</span>' : '')
       + (q[5]?'<span class="chip">p'+q[5]+'</span>':'')
       + (run.timerEnd ? '<span class="chip timer">\u23f1 <span id="timerText">--:--</span></span>' : '')
@@ -995,27 +1046,34 @@ function viewQuiz(){
     + '</div>'
   + '</div>';
 }
-function optionHtml(o,k,q,answered,test){
+function optionHtml(o, displayPos, origIdx, q, answered, test){
   let cls='', dis='';
   if (answered){
     dis=' disabled';
-    if (test && run && !run.revealed){ cls = (k===answered.chosen) ? ' chosen' : ' dim'; }
-    else if (k===q[2]) cls=' right';
-    else if (k===answered.chosen) cls=' wrong';
+    if (test && run && !run.revealed){ cls = (origIdx===answered.chosen) ? ' chosen' : ' dim'; }
+    else if (origIdx===q[2]) cls=' right';
+    else if (origIdx===answered.chosen) cls=' wrong';
     else cls=' dim';
   }
-  return '<button class="opt'+cls+'" data-opt="'+k+'"'+dis+'>'
-    + '<span class="l">'+String.fromCharCode(65+k)+'</span><span class="o">'+rich(o)+'</span></button>';
+  return '<button class="opt'+cls+'" data-opt="'+origIdx+'"'+dis+'>'
+    + '<span class="l">'+String.fromCharCode(65+displayPos)+'</span><span class="o">'+rich(o)+'</span></button>';
 }
 function answerHead(q){
-  return isRichQ(q) ? esc(correctAnswerText(q)||'\u2014') : String.fromCharCode(65+q[2]);
+  if(isRichQ(q)) return esc(correctAnswerText(q)||'\u2014');
+  const it = (run && run.items) ? run.items[run.idx] : null;
+  const order = getOptOrder(it, q);
+  const pos = order.indexOf(q[2]);
+  return String.fromCharCode(65+(pos>=0?pos:q[2]));
 }
 /* The interactive answer area: MCQ buttons, a fill box, or a matching board. */
 function optionsHtml(q, answered, revealed, test){
   const kind = richKind(q);
   if (kind==='fill')  return fillHtml(q, answered, revealed);
   if (kind==='match') return matchHtml(q, answered, revealed);
-  return q[1].map((o,k)=>optionHtml(o,k,q,answered,test)).join('');
+  const it = (run && run.items) ? run.items[run.idx] : null;
+  const order = getOptOrder(it, q);
+  if(recallHidden(it,q,answered)) return '<div class="note">Recall the answer before looking at the choices. This avoids first-option and answer-length clues.</div><button class="btn primary full" id="showOptions">Show options</button>';
+  return order.map((origIdx, displayPos)=>optionHtml(q[1][origIdx], displayPos, origIdx, q, answered, test)).join('');
 }
 function fillHtml(q, answered, revealed){
   const draft = (run && typeof run.draft==='string') ? run.draft : '';
@@ -1061,7 +1119,9 @@ function matchHtml(q, answered, revealed){
   });
   let bank = '';
   if (!done){
-    bank = '<div class="mbank">'+m.right.map((R,j)=>{
+    const order = getMatchOrder(q);
+    bank = '<div class="mbank">'+order.map(j=>{
+      const R = m.right[j];
       const used = chosen.indexOf(j)>=0;
       return '<button type="button" class="mchip'+(used?' used':'')+'" data-mchip="'+j+'"'+(used?' disabled':'')+'>'+rich(R)+'</button>';
     }).join('')+'</div>';
@@ -1154,7 +1214,7 @@ function applyPending(){
 }
 function nextQ(){ if(!run) return; applyPending(); noteOpen = false;
   if(run.idx+1>=run.items.length){ collectResults(); return; }
-  run.idx++; run.qStart = Date.now(); run.draft=''; run.match=null; run.msel=null;
+  run.idx++; run.qStart = Date.now(); run.draft=''; run.match=null; run.msel=null; run.morder=null;
   persistRun(); render(); }
 function skipQ(){
   const it = run.items[run.idx], key = qKey(it.s,it.q);
@@ -1225,6 +1285,15 @@ function viewResults(){
   const s = run.s!=null ? subjectById(run.s) : null;
   const nxt = resultsNextIdx();
   const acc = run.answered ? Math.round(100*run.correct/run.answered) : 0;
+  let nextLabel = 'Next unit \u2192';
+  if(nxt>=0 && s){
+    const nu = s.d.u[nxt];
+    const curU = (run.i!=null && s.d.u[run.i]) ? s.d.u[run.i] : null;
+    const nch = s.d.c[nu[0]];
+    nextLabel = (curU && curU[0]!==nu[0])
+      ? 'Next chapter \u00b7 '+esc(nch[1])+' \u2192 Next unit \u00b7 '+esc(nu[2])+' \u2192'
+      : 'Next unit \u00b7 '+esc(nu[2])+' \u2192';
+  }
   return '<div class="view">'
     + '<div class="banner" style="background:linear-gradient(140deg,'+(pct>=80?'#3E8C60,#2A6644':pct>=50?'#CE9438,#A5681A':'#B4602C,#8A4520')+')">'
       + '<div class="kick">'+(run.mode==='test' ? 'MOCK TEST RESULT' : (pct>=80?'EXCELLENT':pct>=50?'GOOD EFFORT':'KEEP GOING'))+'</div>'
@@ -1244,7 +1313,8 @@ function viewResults(){
         + '</span>'
       + '</div>'
       + '<div class="btns">'
-        + (nxt>=0 && s ? '<button class="btn primary full" data-unit="'+nxt+'">Next unit →</button>' : '')
+        + (nxt>=0 && s ? '<button class="btn primary full" data-unit="'+nxt+'" data-unit-sub="'+s.id+'">'+nextLabel+'</button>' : '')
+        + (run.items.some((it,k)=>!(run.log[k]||{}).ok) ? '<button class="btn ghost" data-retry-session="1">Retry mistakes / skipped</button>' : '')
         + (s ? ((run.i!=null ? '<button class="btn ghost" data-start="'+run.i+'">Redo</button>' : '') + '<button class="btn ghost" data-open-chapters="'+s.id+'">Chapters</button>')
              : '<button class="btn ghost full" data-tab-home="1">Done</button>')
       + '</div>'
@@ -1419,7 +1489,7 @@ function accuracyRows(){
 }
 
 /* ================= FLASHCARDS ================= */
-function startCards(keys, title, shuffle){
+function startCards(keys, title, shuffle, opts){
   const items = [], seen = {};
   (keys||[]).forEach(k=>{
     const p = String(k).split('#'), s = subjectById(p[0]);
@@ -1429,18 +1499,60 @@ function startCards(keys, title, shuffle){
     items.push({s:p[0], q:+p[1], u:(ui>=0?ui:null)});
   });
   if (!items.length){ toast('No cards in this set yet'); return; }
-  if (shuffle !== false) items.sort(()=>Math.random()-0.5);
-  cardRun = {items:items, i:0, flip:false, title:title||'Flashcards'};
+  if (shuffle !== false){ const shuffled=shuffleArr(items); items.splice(0,items.length,...shuffled); }
+  opts = opts||{};
+  let cs = opts.s||null, ci = (opts.i!=null?opts.i:null);
+  if(cs==null && items.length){
+    const first = items[0];
+    if(first.u!=null && items.every(it=>it.s===first.s && it.u===first.u)){ cs = first.s; ci = first.u; }
+  }
+  cardRun = {items:items, i:0, flip:false, title:title||'Flashcards', s:cs, iUnit:ci, done:false, grades:{}, rated:{again:0,hard:0,good:0,easy:0}};
+  persistCards();
   go({v:'cards'});
+}
+function persistCards(){
+  try{ if(cardRun && !cardRun.done) S.resumeMode='cards'; if(cardRun && !cardRun.done) S.activeCards = JSON.parse(JSON.stringify(cardRun)); else delete S.activeCards; save(); }catch(e){}
+}
+function restoreCards(){
+  const a = S && S.activeCards;
+  if(!a || typeof a!=='object' || !Array.isArray(a.items)) return false;
+  a.items = a.items.filter(it=>it && typeof it.s==='string' && Number.isInteger(it.q) && subjectById(it.s) && subjectById(it.s).d.q[it.q]);
+  if(!a.items.length){ delete S.activeCards; save(); return false; }
+  if(!(a.i>=0) || a.i>=a.items.length) a.i=0;
+  a.flip=false; a.done=false; if(!a.rated) a.rated={again:0,hard:0,good:0,easy:0};
+  cardRun=a; sheetOpen=false; run=null;
+  nav=[{v:'home'},{v:'cards'}]; tab='subjects';
+  return true;
+}
+function cardsNextIdx(){
+  if(!cardRun) return -1;
+  const s = cardRun.s!=null ? subjectById(cardRun.s) : null; if(!s) return -1;
+  let cur = (cardRun.iUnit!=null) ? cardRun.iUnit : -1;
+  if(cur<0 && cardRun.items && cardRun.items.length){
+    const last = cardRun.items[cardRun.items.length-1];
+    cur = (last.u!=null) ? last.u : findUnitByAbs(s,last.q);
+  }
+  if(cur<0) return nextUnitIdx(s);
+  return (cur+1 < s.d.u.length) ? cur+1 : -1;
 }
 function cardAdvance(){
   if (!cardRun) return;
   if (cardRun.i+1 >= cardRun.items.length){
+    cardRun.done = true;
+    // Card completion unlocks navigation, but never awards MCQ mastery or XP.
+    const cs=subjectById(cardRun.s), ui=cardRun.iUnit;
+    if(cs && ui!=null && cs.d.u[ui]){
+      const u=cs.d.u[ui];
+      if(cardRun.items.length===u[6] && cardRun.items.every(it=>it.s===cs.id && it.q>=u[5] && it.q<u[5]+u[6])){
+        S.cardsDone=S.cardsDone||{}; S.cardsDone[uArr(cs,u)]={ts:Date.now()};
+      }
+    }
+    try{ delete S.activeCards; save(); }catch(e){}
     toast('Deck complete \u00b7 '+cardRun.items.length+' cards');
-    if (nav.length>1){ nav.pop(); cardRun = null; render(); } else { cardRun = null; setTab('review'); render(); }
+    go({v:'cardsdone', s:cardRun.s, i:cardRun.iUnit}, true);
     return;
   }
-  cardRun.i++; cardRun.flip = false; render();
+  cardRun.i++; cardRun.flip = false; persistCards(); render();
 }
 function viewCards(){
   if (!cardRun || !cardRun.items.length) return '<div class="view"><div class="empty">No cards in this deck.</div></div>';
@@ -1477,6 +1589,51 @@ function viewCards(){
         : '<div class="btns"><button class="btn primary full" id="cardFlip">Reveal answer</button>'
           + (cardRun.i>0 ? '<button class="btn ghost" data-card-nav="-1">Previous</button>':'')+'</div>')
     + '</div></div>';
+}
+function viewCardsDone(){
+  if(!cardRun || !cardRun.items.length) return '<div class="view"><div class="empty">No cards in this deck.</div></div>';
+  const s = cardRun.s!=null ? subjectById(cardRun.s) : null;
+  const nxt = cardsNextIdx();
+  const r = cardRun.rated||{};
+  const total = cardRun.items.length;
+  const again = r.again||0, hard = r.hard||0, good = r.good||0, easy = r.easy||0;
+  const known = good+easy;
+  const pct = total ? Math.round(100*known/total) : 0;
+  let nextBtn = '';
+  if(nxt>=0 && s){
+    const nu = s.d.u[nxt];
+    const nch = s.d.c[nu[0]];
+    const curU = (cardRun.iUnit!=null && s.d.u[cardRun.iUnit]) ? s.d.u[cardRun.iUnit] : null;
+    const newChapter = curU && curU[0]!==nu[0];
+    nextBtn = '<button class="btn primary full" data-unit="'+nxt+'" data-unit-sub="'+s.id+'">'
+      + (newChapter ? 'Next chapter \u00b7 '+esc(nch[1])+' \u2192 Next unit \u00b7 '+esc(nu[2])+' \u2192' : 'Next unit \u00b7 '+esc(nu[2])+' \u2192')
+      + '</button>';
+  }
+  return '<div class="view">'
+    + '<div class="banner" style="background:linear-gradient(140deg,#3E8C60,#2A6644)">'
+      + '<div class="kick">DECK COMPLETE</div>'
+      + '<h2>'+esc(cardRun.title)+'</h2>'
+      + '<p>'+total+' cards in deck \u00b7 '+(again+hard+good+easy)+' rated \u00b7 '+(total-again-hard-good-easy)+' unrated \u00b7 '+known+' known</p>'
+      + '<div class="bar"><i style="width:'+pct.toFixed(1)+'%"></i></div>'
+    + '</div>'
+    + '<div class="qcard">'
+      + '<div class="scorewrap">'+ring(pct, '#3E8C60', 104, pct+'%')
+        + '<span style="flex:1;min-width:150px"><div style="display:flex;gap:18px;flex-wrap:wrap">'
+          + '<div><b style="font-family:var(--serif);font-size:22px">'+again+'</b><div style="font-size:9.5px;font-weight:800;letter-spacing:1.2px;color:var(--mut);text-transform:uppercase">Again</div></div>'
+          + '<div><b style="font-family:var(--serif);font-size:22px">'+hard+'</b><div style="font-size:9.5px;font-weight:800;letter-spacing:1.2px;color:var(--mut);text-transform:uppercase">Hard</div></div>'
+          + '<div><b style="font-family:var(--serif);font-size:22px">'+good+'</b><div style="font-size:9.5px;font-weight:800;letter-spacing:1.2px;color:var(--mut);text-transform:uppercase">Good</div></div>'
+          + '<div><b style="font-family:var(--serif);font-size:22px">'+easy+'</b><div style="font-size:9.5px;font-weight:800;letter-spacing:1.2px;color:var(--mut);text-transform:uppercase">Easy</div></div>'
+        + '</div></span></div>'
+      + '<div class="btns">'
+        + nextBtn
+        + '<button class="btn ghost" data-cards-redo="1">Redo deck</button>'
+        + (known<total ? '<button class="btn ghost" data-cards-hard="1">Repeat hard / unrated</button>' : '')
+        + (s ? '<button class="btn ghost" data-open-chapters="'+s.id+'">Chapters</button>' : '<button class="btn ghost" data-tab-home="1">Done</button>')
+      + '</div>'
+      + (nxt<0 && s ? '<div class="note" style="margin-top:12px">You finished the last unit in '+esc(s.name)+'. Open Chapters to revise any unit, or start a random drill.</div>' : '')
+      + (!s ? '<div class="note" style="margin-top:12px">This review deck spans units or subjects, so there is no single Next Unit. Use Review to practise mistakes, starred or due cards.</div>' : '')
+    + '</div>'
+  + '</div>';
 }
 
 /* ================= MOCK TEST TAB ================= */
@@ -1598,6 +1755,12 @@ function settingsSheet(){
     + '<div class="lbl">Feedback</div>'
     + '<div class="seg"><button class="'+(p.haptics?'on':'')+'" data-haptics="1">Vibration '+(p.haptics?'on':'off')+'</button></div>'
 
+    + '<div class="lbl">Quiz options</div>'
+    + '<div class="seg"><button class="'+(p.shuffleOpts!==false?'on':'')+'" data-set-shuffle="1">Shuffle options '+(p.shuffleOpts!==false?'on':'off')+'</button></div>'
+    + '<div class="note" style="margin-top:8px">Random positions for new questions. Position-dependent wording keeps source order; an opened question keeps its layout. Shuffling does not remove answer-length clues.</div>'
+    + '<div class="seg"><button class="'+(p.recallFirst?'on':'')+'" data-set-recall="1">Recall before options '+(p.recallFirst?'on':'off')+'</button></div>'
+    + '<div class="note" style="margin-top:8px">Harder practice: think of your answer before revealing choices. Mock tests keep options visible.</div>'
+
     + '<div class="lbl">Data</div>'
     + '<div class="btns" style="margin-top:0">'
       + '<button class="btn full" data-export="1">Download progress backup</button>'
@@ -1640,8 +1803,8 @@ function importProgressJson(json){
         log:o.log||{}, subStats:o.subStats||{}, tests:o.tests||[], notes:o.notes||{}, edits:cleanEdits(o.edits), unitStats:o.unitStats||{},
         time:o.time||{}, pace:o.pace||{n:0,ms:0},
         prefs:Object.assign({}, DEFAULT.prefs, o.prefs||{})});
-      run=null; save(); applyPrefs(); sheetOpen = false; tab='subjects';
-      if(!restoreActive()) nav=[{v:'home'}];
+      run=null; cardRun=null; save(); applyPrefs(); sheetOpen = false; tab='subjects';
+      if(!restoreActive() && !restoreCards()) nav=[{v:'home'}];
       render();
       toast('Progress restored');
     }catch(e){ toast('That file is not a PULSE backup'); }
@@ -1719,6 +1882,9 @@ document.addEventListener('click', e=>{
   const sf = t.closest('[data-set-fs]'); if (sf){ setPref('fs', +sf.dataset.setFs); return; }
   const sg = t.closest('[data-set-goal]'); if (sg){ setPref('goal', +sg.dataset.setGoal); return; }
   if (t.closest('[data-haptics]')){ setPref('haptics', !prefs().haptics); return; }
+  if (t.closest('[data-set-recall]')){ setPref('recallFirst', !prefs().recallFirst); return; }
+  if (t.closest('#showOptions') && run){ run.items[run.idx].optionsShown=true; persistRun(); render(); return; }
+  if (t.closest('[data-set-shuffle]')){ setPref('shuffleOpts', prefs().shuffleOpts===false); return; }
   if (t.closest('[data-google-signin]')){
     if(nativeCloudAvailable()){ setCloudStatus('checking','Opening Google sign-in…'); window.PulseAndroid.signInGoogle(); }
     return;
@@ -1756,7 +1922,21 @@ document.addEventListener('click', e=>{
   const cu = t.closest('[data-cards-unit]');
   if (cu){ const s = subjectById(v.s), i = +cu.dataset.cardsUnit, u = s.d.u[i], keys = [];
     for(let k=u[5];k<u[5]+u[6];k++) keys.push(qKey(s.id,k));
-    startCards(keys, u[2], true); return; }
+    startCards(keys, u[2], true, {s:s.id, i:i}); return; }
+  if (t.closest('[data-cards-hard]') && cardRun){
+    const grades=cardRun.grades||{}, title=cardRun.title;
+    const keys=cardRun.items.filter(it=>!['good','easy'].includes(grades[qKey(it.s,it.q)])).map(it=>qKey(it.s,it.q));
+    if(keys.length) startCards(keys, title+' · hard / unrated', true);
+    return;
+  }
+  if (t.closest('[data-cards-redo]')){
+    if(cardRun){
+      const keys = cardRun.items.map(it=>qKey(it.s,it.q));
+      const title = cardRun.title, s = cardRun.s, iu = cardRun.iUnit;
+      startCards(keys, title, true, {s:s, i:iu});
+    }
+    return;
+  }
   const wk = t.closest('[data-weak]');
   if (wk){ const r = resolveUnitKey(wk.dataset.weak);
     if (r){ const keys = []; for(let k=r.u[5];k<r.u[5]+r.u[6];k++) keys.push(qKey(r.s.id,k));
@@ -1788,11 +1968,17 @@ document.addEventListener('click', e=>{
     const next = srsNextLabel(k, grade);
     srsRate(k, grade);
     if (grade==='again') S.wrong[k] = 1; else delete S.wrong[k];
+    cardRun.rated = cardRun.rated||{again:0,hard:0,good:0,easy:0};
+    cardRun.grades=cardRun.grades||{};
+    const prev=cardRun.grades[k];
+    if(prev) cardRun.rated[prev]=Math.max(0,(cardRun.rated[prev]||0)-1);
+    cardRun.grades[k]=grade;
+    cardRun.rated[grade] = (cardRun.rated[grade]||0)+1;
     save(); toast('Next review in '+next); cardAdvance(); return;
   }
   const cn = t.closest('[data-card-nav]');
   if (cn && cardRun){
-    if (cn.dataset.cardNav === '-1'){ cardRun.i = Math.max(0, cardRun.i-1); cardRun.flip = false; }
+    if (cn.dataset.cardNav === '-1'){ cardRun.i = Math.max(0, cardRun.i-1); cardRun.flip = false; persistCards(); render(); }
     else cardAdvance();
     return;
   }
@@ -1802,7 +1988,7 @@ document.addEventListener('click', e=>{
   if (t.closest('[data-unlock]')){ S.unlockAll = !S.unlockAll; save(); render(); toast(S.unlockAll?'All units unlocked':'Sequential locking restored'); return; }
   if (t.closest('[data-reset]')){
     if (confirm('Erase all progress, XP, mistakes and revision schedules?')){
-      S = JSON.parse(JSON.stringify(DEFAULT)); save(); applyPrefs(); sheetOpen=false; nav=[{v:'home'}]; tab='subjects'; render();
+      S = JSON.parse(JSON.stringify(DEFAULT)); run=null; cardRun=null; save(); applyPrefs(); sheetOpen=false; nav=[{v:'home'}]; tab='subjects'; render();
     }
     return;
   }
@@ -1835,6 +2021,12 @@ document.addEventListener('click', e=>{
   }
   const rev = t.closest('[data-rev]'); if (rev){ rev.closest('.rev').classList.toggle('open'); return; }
   const prev = t.closest('[data-preview]'); if (prev){ previewKey(prev.dataset.preview); return; }
+  if (t.closest('[data-retry-session]') && run){
+    const keys=run.items.filter((it,k)=>!(run.log[k]||{}).ok).map(it=>qKey(it.s,it.q));
+    const s=run.s ? subjectById(run.s) : null;
+    if(keys.length) startDrill(s,0,'wrong',keys);
+    return;
+  }
   if (t.closest('[data-srs-drill]')){ startDrill(null, 0, 'srs', dueKeys()); return; }
   if (t.closest('[data-srs-all]')){ startDrill(null, 0, 'srs', Object.keys(S.srs)); return; }
   const sr = t.closest('[data-review]'); if (sr){
@@ -1860,7 +2052,8 @@ document.addEventListener('click', e=>{
   const dr = t.closest('[data-drill]'); if (dr){ startDrill(subjectById(dr.dataset.drill), 25, 'drill'); return; }
   const rs = t.closest('[data-resume]');
   if (rs){ const s = subjectById(v.s), i = nextUnitIdx(s); if(i>=0) go({v:'guide', s:s.id, i:i}); return; }
-  if (t.closest('[data-resume-quiz]')){ if(run && !run.done) go({v:'quiz'}); return; }
+  if (t.closest('[data-resume-quiz]')){ if(restoreActive()) render(); return; }
+  if (t.closest('[data-resume-cards]')){ if(restoreCards()) render(); return; }
   if (t.closest('[data-continue]') && S.last){ go({v:'guide', s:S.last.s, i:S.last.i}); return; }
   if (t.closest('[data-open-chapters]')){ go({v:'chapters', s:t.closest('[data-open-chapters]').dataset.openChapters}); return; }
   if (t.closest('[data-tab-home]')){ setTab('subjects'); return; }
@@ -1907,7 +2100,7 @@ addEventListener('keydown', e=>{
       e.preventDefault();
       if (!cardRun.flip){ cardRun.flip=true; render(); } else cardAdvance();
     } else if (e.key==='ArrowRight' && cardRun.flip){ e.preventDefault(); cardAdvance(); }
-    else if (e.key==='ArrowLeft' && cardRun.i>0){ e.preventDefault(); cardRun.i--; cardRun.flip=false; render(); }
+    else if (e.key==='ArrowLeft' && cardRun.i>0){ e.preventDefault(); cardRun.i--; cardRun.flip=false; persistCards(); render(); }
     return;
   }
   if (run && cur().v==='quiz'){
@@ -1915,10 +2108,14 @@ addEventListener('keydown', e=>{
     if (document.activeElement && ['INPUT','TEXTAREA'].includes(document.activeElement.tagName)) return;
     const it = run.items[run.idx], q = itemQ(it), answered = run.log[run.idx];
     if (!answered){
-      let i = -1; const k = String(e.key).toUpperCase();
-      if (k.length===1 && k>='A' && k<='Z') i = k.charCodeAt(0)-65;
-      if (e.key>='1' && e.key<='9') i = +e.key-1;
-      if (i>=0 && i<q[1].length){ e.preventDefault(); answer(i); }
+      let pos = -1; const k = String(e.key).toUpperCase();
+      if (k.length===1 && k>='A' && k<='Z') pos = k.charCodeAt(0)-65;
+      if (e.key>='1' && e.key<='9') pos = +e.key-1;
+      if (!recallHidden(it,q,answered) && pos>=0 && pos<q[1].length){
+        e.preventDefault();
+        const order = getOptOrder(it, q);
+        answer(order[pos]!=null ? order[pos] : pos);
+      }
     } else if (e.key==='Enter'){ e.preventDefault(); nextQ(); }
     else if (run.mode!=='test' && e.key>='1' && e.key<='4'){
       e.preventDefault(); rate(['again','hard','good','easy'][+e.key-1]); }
@@ -1988,12 +2185,12 @@ window.PulseNativeCloudError = function(code,uid){
 };
 
 applyPrefs();
-const __resumed = restoreActive();
-window.__pulse = { get run(){return run;}, ACCENTS, applyPrefs, get prefs(){return prefs();}, setPref, heatmapHtml, get S(){return S;}, get nav(){return nav;}, set nav(v){nav=v;},
-  BANK, SUBJECTS, startUnit, startDrill, dueKeys, render,
+const __resumed = S.resumeMode==='cards' ? (restoreCards() || restoreActive()) : (restoreActive() || restoreCards());
+window.__pulse = { get run(){return run;}, get cardRun(){return cardRun;}, ACCENTS, applyPrefs, get prefs(){return prefs();}, setPref, heatmapHtml, get S(){return S;}, get nav(){return nav;}, set nav(v){nav=v;},
+  BANK, SUBJECTS, startUnit, startDrill, startCards, cardsNextIdx, getOptOrder, shuffleEnabled, dueKeys, render,
   richKind, isRichQ, fillMatches, matchFilled, matchCorrect, matchKey, correctAnswerText, chosenAnswerText, qMeta,
-  get tab(){return tab;}, setTab };
+  orderSensitive, get tab(){return tab;}, setTab };
 
 render();
-if(__resumed) toast('Quiz resumed where you left off');
+if(__resumed) toast(run && !run.done ? 'Quiz resumed where you left off' : 'Flashcards resumed where you left off');
 setTimeout(()=>{ const b=document.getElementById('boot'); if(b){ b.classList.add('gone'); setTimeout(()=>b.remove(),350); } }, 140);
