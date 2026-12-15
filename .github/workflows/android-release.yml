@@ -56,12 +56,29 @@ jobs:
         if: always()
         run: rm -f tools/apk/keys/pulse-upload.p12 tools/apk/keys/password.txt
 
+      - name: Set up Python for APK verification
+        uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: '3.12'
+
       - name: Independently verify APK contents and signing certificate
         run: |
           python3 -m pip install --quiet asn1crypto cryptography
+          set +e
           python3 tools/apk/verify_apk.py PULSE-MBBS-offline.apk \
             --expect-html index.html \
-            --expect-cert 41380ada09d0f07a002e44ae55373ba84f6cb2fca257cd120a5f8d57095367b8
+            --expect-cert 41380ada09d0f07a002e44ae55373ba84f6cb2fca257cd120a5f8d57095367b8 \
+            > "$RUNNER_TEMP/pulse-apk-verification.log" 2>&1
+          result=$?
+          cat "$RUNNER_TEMP/pulse-apk-verification.log"
+          if [[ $result -ne 0 ]]; then
+            while IFS= read -r line; do
+              case "$line" in
+                *FAIL*|*Traceback*|*Error*|*Exception*) echo "::error::$line" ;;
+              esac
+            done < "$RUNNER_TEMP/pulse-apk-verification.log"
+          fi
+          exit "$result"
 
       - name: Upload APK for download on Android
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
