@@ -3,11 +3,16 @@ name: Build Android release APK
 on:
   push:
     branches:
-      - 'arena/a342ac6a-appp'
+      - 'arena/**'
+    paths:
+      - '.github/workflows/android-release.yml'
+      - 'index.html'
+      - 'tools/apk/**'
+      - 'tools/app/**'
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   build-release:
@@ -69,6 +74,19 @@ jobs:
           unzip -p PULSE-MBBS-offline.apk assets/index.html > "$RUNNER_TEMP/bundled-index.html"
           cmp --silent index.html "$RUNNER_TEMP/bundled-index.html"
           echo 'APK signature, release certificate, package/version, and embedded HTML verified.'
+
+      - name: Commit verified APK to the current branch
+        run: |
+          set -euo pipefail
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -- PULSE-MBBS-offline.apk
+          if git diff --cached --quiet; then
+            echo 'The tracked APK is already current.'
+          else
+            git commit -m 'Update PULSE MBBS APK to 1.5 (code 6)'
+            git push origin "HEAD:${GITHUB_REF_NAME}"
+          fi
 
       - name: Upload APK for download on Android
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
