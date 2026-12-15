@@ -109,7 +109,7 @@ function drawQuestionEditor(){
       if(t.closest('[data-edit-original]')){
         if(confirm('Remove your personal correction and restore the bundled original?')){
           const old=S.edits[d.key];delete S.edits[d.key];
-          try{localStorage.setItem(SKEY,JSON.stringify(S));}catch(err){if(old)S.edits[d.key]=old;alert('Storage is full. Export a backup before making more changes.');return;}
+          try{localStorage.setItem(SKEY,JSON.stringify(S));queueCloudSave();}catch(err){if(old)S.edits[d.key]=old;alert('Storage is full. Export a backup before making more changes.');return;}
           closeQuestionEditor(true);render();toast('Original restored. Past scores are unchanged.');
         }return;
       }
@@ -147,13 +147,15 @@ function saveQuestionEdit(){
       ? 'Enter the question text. The answer key for this question type comes from the book source.'
       : 'Enter a question, at least two non-empty options, and select the correct answer.');return;}
   S.edits=S.edits||{};const old=S.edits[d.key];S.edits[d.key]=q;
-  try{localStorage.setItem(SKEY,JSON.stringify(S));}catch(e){
+  try{localStorage.setItem(SKEY,JSON.stringify(S));queueCloudSave();}catch(e){
     if(old)S.edits[d.key]=old;else delete S.edits[d.key];
     document.getElementById('editError').textContent='Could not save: device storage is full. Export a backup and free space first.';return;
   }
   closeQuestionEditor(true);render();toast('Question correction saved');
 }
 
+let cloudUser = null, cloudStatus = 'signed-out', cloudConflict = null, cloudApplying = false, cloudSaveTimer = null;
+const CLOUD_FP_PREFIX = 'pulse_mbbs_cloud_fp_v1:';
 let S = load();
 function load(){
   try{ const raw = localStorage.getItem(SKEY);
@@ -165,7 +167,115 @@ function load(){
   }catch(e){}
   return JSON.parse(JSON.stringify(DEFAULT));
 }
-function save(){ try{ localStorage.setItem(SKEY, JSON.stringify(S)); }catch(e){} }
+function save(){ try{ localStorage.setItem(SKEY, JSON.stringify(S)); queueCloudSave(); }catch(e){} }
+function nativeCloudAvailable(){ return !!(window.PulseAndroid && typeof window.PulseAndroid.signInGoogle==='function'
+  && typeof window.PulseAndroid.loadCloudProgress==='function' && typeof window.PulseAndroid.saveCloudProgress==='function'); }
+function setCloudStatus(status, detail){
+  cloudStatus=status; cloudStatusDetail=detail||'';
+  if(sheetOpen) render();
+}
+let cloudStatusDetail='';
+function hasLocalProgress(o){
+  if(!o || typeof o!=='object') return false;
+  return (o.xp||0)>0 || (o.streak||0)>0 || !!o.active || !!o.last || !!o.unlockAll
+    || (o.pace&&o.pace.n>0) || (o.mock&&JSON.stringify(o.mock)!=='null')
+    || (o.prefs&&JSON.stringify(o.prefs)!==JSON.stringify(DEFAULT.prefs))
+    || ['done','wrong','flags','srs','notes','edits','log','subStats','tests','unitStats','time'].some(k=>o[k] && Object.keys(o[k]).length>0);
+}
+function localCloudFingerprint(json){
+  try{ return nativeCloudAvailable() && typeof window.PulseAndroid.progressFingerprint==='function'
+    ? String(window.PulseAndroid.progressFingerprint(json)) : ''; }catch(e){ return ''; }
+}
+function cloudFpKey(uid){ return CLOUD_FP_PREFIX + String(uid||''); }
+function uploadCloudState(force){
+  if(!nativeCloudAvailable() || !cloudUser || cloudApplying) return;
+  const json=JSON.stringify(S), fp=localCloudFingerprint(json);
+  if(!fp){ setCloudStatus('error','Could not prepare a sync fingerprint.'); return; }
+  const expected=force ? '' : (localStorage.getItem(cloudFpKey(cloudUser.uid))||'');
+  setCloudStatus('syncing', 'Saving this device to your Google account…');
+  try{ window.PulseAndroid.saveCloudProgress(json,fp,expected,!!force); }
+  catch(e){ setCloudStatus('error','Could not start cloud sync. Your on-device progress is safe.'); }
+}
+function queueCloudSave(){
+  if(!nativeCloudAvailable() || !cloudUser || cloudConflict || cloudApplying) return;
+  clearTimeout(cloudSaveTimer);
+  cloudSaveTimer=setTimeout(()=>uploadCloudState(false),1300);
+}
+function parseCloudProgress(json){
+  const state=JSON.parse(json);
+  if(!state || typeof state!=='object' || Array.isArray(state)
+      || !state.done || typeof state.done!=='object' || Array.isArray(state.done)
+      || !state.wrong || typeof state.wrong!=='object' || Array.isArray(state.wrong)
+      || !state.srs || typeof state.srs!=='object' || Array.isArray(state.srs) || typeof state.xp!=='number') throw new Error('bad');
+  return state;
+}
+function cloudFingerprintMatches(json, fingerprint){
+  if(!json || !fingerprint) return false;
+  const actual=localCloudFingerprint(json);
+  return !!actual && actual===fingerprint;
+}
+function applyCloudProgress(json, fingerprint){
+  if(!cloudUser) return;
+  try{
+    parseCloudProgress(json);
+    if(!cloudFingerprintMatches(json,fingerprint)) throw new Error('fingerprint');
+  }catch(e){ setCloudStatus('error','Cloud backup could not be verified. Your on-device progress is safe; no cloud data was applied.'); return; }
+  const keepSheet=sheetOpen;
+  cloudConflict=null; cloudApplying=true;
+  try{ importProgressJson(json); }
+  finally{ cloudApplying=false; sheetOpen=keepSheet; }
+  if(fingerprint){ try{ localStorage.setItem(cloudFpKey(cloudUser.uid),fingerprint); }catch(e){} }
+  setCloudStatus('synced','This device matches your Google-account backup.');
+}
+function resolveCloudLoad(json, fingerprint){
+  if(!cloudUser) return;
+  if(!json && !fingerprint){
+    cloudConflict=null;
+    uploadCloudState(false);
+    return;
+  }
+  try{
+    parseCloudProgress(json);
+    if(!cloudFingerprintMatches(json,fingerprint)) throw new Error('fingerprint');
+  }catch(e){ setCloudStatus('error','Cloud backup could not be verified. Your on-device progress is safe; no cloud data was applied.'); return; }
+  const localJson=JSON.stringify(S), localFp=localCloudFingerprint(localJson);
+  if(!localFp){ setCloudStatus('error','Could not compare progress. Your on-device progress is safe.'); return; }
+  const lastFp=localStorage.getItem(cloudFpKey(cloudUser.uid))||'';
+  if(!hasLocalProgress(S)) { applyCloudProgress(json,fingerprint); return; }
+  if(localFp===fingerprint){
+    localStorage.setItem(cloudFpKey(cloudUser.uid),fingerprint);
+    cloudConflict=null; setCloudStatus('synced','This device matches your Google-account backup.'); return;
+  }
+  if(lastFp && localFp===lastFp){ applyCloudProgress(json,fingerprint); return; }
+  if(lastFp && fingerprint===lastFp){ uploadCloudState(false); return; }
+  cloudConflict={json:json,fingerprint:fingerprint};
+  setCloudStatus('conflict','Both this device and your cloud account have different progress. Choose which copy to keep.');
+}
+function cloudAccountMarkup(){
+  if(!nativeCloudAvailable()) return '';
+  const statusText=cloudStatusDetail || ({'signed-out':'Not signed in. Your progress stays on this device.',
+    checking:'Checking Google account…', loading:'Loading your private progress…', syncing:'Syncing…', synced:'Progress is synced.',
+    conflict:'Choose which progress copy to keep.', error:'Sync could not complete. Your on-device progress is safe.'}[cloudStatus]||'');
+  let html='<div class="lbl">Account & sync</div><div class="note cloud-note">'
+    + 'Optional cloud sync for your Android devices. Your questions and local progress still work offline; sync needs internet. Only this signed-in Google account can access its Firebase record.'
+    + '</div>';
+  if(!cloudUser){
+    if(cloudStatus!=='signed-out') html+='<div class="note cloud-status" role="status">'+esc(statusText)+'</div>';
+    html+='<div class="btns" style="margin-top:8px"><button class="btn full" data-google-signin>Sign in with Google</button></div>';
+  }else{
+    html+='<div class="cloud-account"><b>'+esc(cloudUser.displayName||'Google account')+'</b>'
+      +(cloudUser.email?'<span>'+esc(cloudUser.email)+'</span>':'')+'</div>'
+      + '<div class="note cloud-status" role="status">'+esc(statusText)+'</div>';
+    if(cloudConflict){
+      html+='<div class="btns"><button class="btn full" data-cloud-use>Use cloud progress on this device</button>'
+        + '<button class="btn ghost full" data-cloud-keep>Replace cloud with this device</button></div>';
+    }else{
+      html+='<div class="btns"><button class="btn full" data-cloud-sync>Sync now</button>'
+        + '<button class="btn ghost full" data-google-signout>Sign out</button></div>';
+    }
+  }
+  return html;
+}
 
 /* ---------------- appearance prefs ---------------- */
 const hex2rgb = hex => { const n = parseInt(hex.slice(1),16);
@@ -1465,6 +1575,7 @@ function settingsSheet(){
     + '<h3>Settings</h3>'
     + '<p style="margin:0;color:var(--mut);font-size:12.5px">'+num(totUnits())+' units \u00b7 '+num(totQs())+' questions \u00b7 '+done+' mastered \u00b7 '+num(S.xp)+' XP</p>'
 
+    + cloudAccountMarkup()
     + '<div class="lbl">Appearance</div>'
     + '<div class="seg">'+[['light','Light'],['dark','Dark'],['auto','Auto']].map(x=>
         '<button class="'+(p.theme===x[0]?'on':'')+'" data-set-theme="'+x[0]+'">'+x[1]+'</button>').join('')+'</div>'
@@ -1498,7 +1609,7 @@ function settingsSheet(){
     + '</div>'
     + '<input type="file" id="fileIn" accept="application/json,.json" class="hidden">'
     + '<div class="note" style="margin-top:16px">'+(window.PulseAndroid
-      ? 'Everything is stored on your phone. Back up to a JSON file before uninstalling, clearing app data, or changing phones. No account or internet needed.'
+      ? 'Progress is saved on this phone by default. Sign in above to sync across your Android devices; cloud sync needs internet, but studying still works offline. Keep a JSON backup before uninstalling or clearing app data.'
       : 'Everything lives in this one file on this device \u2014 no account, no upload. Keep the backup file safe to move progress between phones.')+'</div>'
   + '</div></div>';
 }
@@ -1608,6 +1719,20 @@ document.addEventListener('click', e=>{
   const sf = t.closest('[data-set-fs]'); if (sf){ setPref('fs', +sf.dataset.setFs); return; }
   const sg = t.closest('[data-set-goal]'); if (sg){ setPref('goal', +sg.dataset.setGoal); return; }
   if (t.closest('[data-haptics]')){ setPref('haptics', !prefs().haptics); return; }
+  if (t.closest('[data-google-signin]')){
+    if(nativeCloudAvailable()){ setCloudStatus('checking','Opening Google sign-in…'); window.PulseAndroid.signInGoogle(); }
+    return;
+  }
+  if (t.closest('[data-google-signout]')){
+    if(nativeCloudAvailable()) window.PulseAndroid.signOutGoogle();
+    return;
+  }
+  if (t.closest('[data-cloud-sync]')){ uploadCloudState(false); return; }
+  if (t.closest('[data-cloud-use]')){
+    if(cloudConflict) applyCloudProgress(cloudConflict.json,cloudConflict.fingerprint);
+    return;
+  }
+  if (t.closest('[data-cloud-keep]')){ uploadCloudState(true); return; }
   if (t.closest('[data-export]')){ exportProgress(); return; }
   if (t.closest('[data-import-file]')){
     if (window.PulseAndroid && window.PulseAndroid.pickProgressFile){ window.PulseAndroid.pickProgressFile(); }
@@ -1818,6 +1943,49 @@ document.addEventListener('click', e=>{
   const el = e.target.closest('[data-tab]');
   if (el && !el.closest('nav.tabs')) setTab(el.dataset.tab);
 });
+
+window.PulseNativeAuthChanged = function(userJson){
+  let user=null;
+  try{ user=typeof userJson==='string' ? JSON.parse(userJson||'null') : userJson; }catch(e){}
+  if(!user || !user.uid){
+    clearTimeout(cloudSaveTimer); cloudUser=null; cloudConflict=null; cloudStatus='signed-out';
+    cloudStatusDetail='Not signed in. Your progress stays on this device.';
+    if(sheetOpen) render();
+    return;
+  }
+  const changed=!cloudUser || cloudUser.uid!==user.uid;
+  cloudUser=user;
+  if(changed){
+    cloudConflict=null; cloudStatus='loading'; cloudStatusDetail='Loading your private progress…';
+    if(sheetOpen) render();
+    if(nativeCloudAvailable()) window.PulseAndroid.loadCloudProgress();
+  }else if(sheetOpen) render();
+};
+window.PulseNativeCloudLoaded = function(json,fingerprint,uid){
+  if(!cloudUser || cloudUser.uid!==String(uid||'')) return;
+  resolveCloudLoad(json||'',fingerprint||'');
+};
+window.PulseNativeCloudConflict = function(json,fingerprint,uid){
+  if(!cloudUser || cloudUser.uid!==String(uid||'')) return;
+  resolveCloudLoad(json||'',fingerprint||'');
+};
+window.PulseNativeCloudSyncComplete = function(fingerprint,uid){
+  if(!cloudUser || cloudUser.uid!==String(uid||'') || !fingerprint) return;
+  try{ localStorage.setItem(cloudFpKey(cloudUser.uid),String(fingerprint)); }catch(e){}
+  cloudConflict=null; setCloudStatus('synced','Progress is synced to your Google account.');
+};
+window.PulseNativeCloudError = function(code,uid){
+  if(uid && (!cloudUser || cloudUser.uid!==String(uid))) return;
+  const messages={
+    'permission-denied':'Firestore rules blocked access. Your on-device progress is safe; set the owner-only rules first.',
+    'too-large':'This backup is too large for one cloud record. Your on-device progress is safe; export a backup.',
+    'network':'No connection right now. Your on-device progress is safe; sync again when online.',
+    'corrupt':'Cloud backup could not be verified. Your on-device progress is safe; no cloud data was applied.',
+    'quota':'Firebase quota was reached. Your on-device progress is safe; try again after the quota resets.',
+    'auth':'Sign in again to sync this account.'
+  };
+  setCloudStatus('error',messages[String(code||'').split('/').pop()]||'Cloud sync failed. Your on-device progress is safe.');
+};
 
 applyPrefs();
 const __resumed = restoreActive();

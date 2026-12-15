@@ -1,85 +1,91 @@
-# PULSE MBBS · private Android app
+# PULSE MBBS — Android app and optional private sync
 
-`/home/user/PULSE-MBBS-offline.apk` is a privately signed, offline-only Android APK.
-Its bundled `assets/index.html` is copied from `/home/user/index.html` by the build
-script; the app includes all twelve subjects and 49,709 questions and contains no
-Internet permission. Min API 23; target API 34; only VIBRATE permission.
+`PULSE-MBBS-offline.apk` is an offline-first Android app. All subjects, questions,
+fonts and screens are bundled in `assets/index.html`; study and local progress
+continue to work without a connection. Google sign-in is optional and appears
+only in the Android app's Settings. When signed in and online, the native Firebase
+SDK syncs the user's progress to Firestore. The WebView itself remains network
+blocked.
 
-The APK uses an app-private `https://appassets.androidplatform.net/assets/index.html`
-origin (intercepted in WebView; it is not fetched from the Internet). DOM storage is
-app-private, persistent across launches, and separate from a regular browser.
+Package: `com.deva20045.pulsembbs` · current source release: **1.5 / versionCode 6**.
+The app requests `INTERNET` only for native Firebase Authentication/Firestore,
+plus the existing `VIBRATE` and `ACCESS_NETWORK_STATE` permissions.
 
-## Progress transfer and backups
+## Firebase setup
 
-From the browser version: Settings → Download progress backup → save JSON.
-In the installed APK: Settings → Restore from backup → choose that JSON.
-To back up the APK later: Settings → Download progress backup → select a location.
-No login or network is used. Clearing app data or uninstalling removes app-private
-progress; backups are essential.
+The Android app configuration is in `app/google-services.json` for Firebase project
+`pulse-mbbs`. Google sign-in uses the public Web client ID configured in
+`MainActivity.java`; never put a Web client **secret** in the app or repository.
 
-## Updates and signing
+Enable the Google provider in Firebase Authentication, register the release
+certificate SHA-1/SHA-256 on the Android app, and create Cloud Firestore. In
+Firestore's **Rules** tab, publish the contents of `firestore.rules`:
 
-The package is `com.deva20045.pulsembbs`. To update without reinstalling, increment
-`android:versionCode` in `app/src/main/AndroidManifest.xml`, keep the same package name,
-and sign with the original keystore and password in `keys/`. **Do not upload the keys to
-GitHub or share them.** Losing the key prevents seamless future APK upgrades;
-back up progress before reinstalling with a different key.
+```text
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /users/{userId}/progress/current {
+      allow read, write: if request.auth != null && request.auth.uid == userId;
+    }
+  }
+}
+```
 
-Build on Linux with Java 11 and internet access for the first SDK download:
+This rule allows a signed-in user to access only their own document at
+`users/{uid}/progress/current`. Default-deny production rules are also safe, but
+sync will return a permission error until the owner-only rule above is published.
+The Firebase project owner can administer the project and its data; this is
+account-restricted cloud storage, not end-to-end encryption.
+
+Progress stays local unless the user signs in. On first sign-in, an empty cloud is
+initialized from the current device; an empty new device restores the cloud copy.
+If both copies changed independently, the app asks whether to use the cloud copy or
+replace it with this device's copy—there is no silent overwrite. Later edits sync
+after a short debounce; **Sync now** is available in Settings. Cloud payloads are
+gzipped and fingerprinted. A failed/offline sync never blocks studying or changes
+the local backup. A cloud payload too large for one Firestore document is rejected
+with a message; the user's local progress remains intact and can still be exported.
+
+The app uses Firestore on Firebase's Spark plan. Do not switch the project to Blaze
+or enable paid services for this feature. Free-tier quotas can change; see Firebase's
+current pricing and Firestore quota pages.
+
+## Build an installable APK
+
+This release now uses Firebase Android libraries, so use Gradle (not the old
+standalone `javac`/`d8` script). Requirements: JDK 17, Gradle 8.9 or newer, Android
+SDK platform 35 and Build-Tools 34 or 35, plus access to Google's Maven repository
+for the first dependency download.
+
+The signing key is intentionally not committed. Restore the **original**
+`tools/apk/keys/pulse-upload.p12` and `tools/apk/keys/password.txt` before building.
+The build script checks that the certificate matches the existing app and fails
+rather than generating a replacement key. Never re-sign with a different key: that
+would prevent an in-place update and could lose local progress.
 
 ```bash
 cd tools/apk
+# Optional: export PULSE_KEY=/secure/path/pulse-upload.p12
+# Optional: export PULSE_PASSWORD_FILE=/secure/path/password.txt
+# ANDROID_SDK_ROOT should point to the installed SDK.
 ./build.sh
 ```
 
-The script fetches official Google Android SDK Build Tools 34 and Android Platform 34
-into `/tmp/pulse-mbbs-android-sdk`, verifies SHA-1 against the Google repository
-index, builds, signs, and verifies the APK. Build intermediates are in `/tmp`.
-Google's downloads are **build-time only**; no Android SDK or download is in the APK.
+The output is `PULSE-MBBS-offline.apk` in the repository root. It is version 1.5 /
+code 6, so it upgrades 1.4 in place when signed with the original key. The source
+manifest and the build use the same version.
 
-## Verification completed
+## Progress backups
 
-- Android `aapt dump badging`: version 1, min SDK 23, target SDK 34, only VIBRATE.
-- Android `apksigner verify`: v1, v2, v3 signatures valid.
-- APK's HTML SHA-256 matches `/home/user/index.html` exactly.
-- Offline Chromium run with simulated native bridge passed full-bank loading, theme
-  changes, export, restore, quiz, and Android back navigation with zero JS errors.
-- An Android emulator or physical device was not available in this workspace;
-  install on your phone and report any device-specific issue.
+Settings → **Download progress backup** creates a JSON file. Settings → **Restore
+from backup** imports it. Backups remain useful even with cloud sync: they are a
+portable copy controlled by the user. Sign-out does not delete either local progress
+or the Firestore copy.
 
-## Rebuilding when there is no JDK / no SDK download
+## Verification caveat for this source change
 
-`build.sh` needs `aapt`, `d8`, `apksigner`, `zipalign` (Build-Tools 34) and `javac`.
-If the machine has no JDK and `dl.google.com` is unreachable, use the repack path
-instead. It does **not compile** anything: the app binary (`AndroidManifest.xml`,
-`classes.dex`, `resources.arsc`, icon) is carried over byte-for-byte from the
-previous signed APK and only the embedded `assets/index.html` changes, so the
-result is identical to what `build.sh` would produce while the Java sources are
-untouched.
-
-```bash
-# keys restored next to this README first (they are never committed)
-PYTHON=/path/to/python-with-asn1crypto VERSION_NAME=1.4 VERSION_CODE=5 \
-  bash tools/apk/repack.sh
-```
-
-Environment: `PULSE_KEY`, `PULSE_PASSWORD_FILE`, `PYTHON`, `VERSION_NAME`,
-`VERSION_CODE`. `VERSION_NAME` must keep its length (`1.3` → `1.4` works because
-the manifest stores it as a fixed-width UTF-16 string; the patch is
-length-preserving so no offsets move).
-
-`sign_apk.py` refuses to sign unless four self-tests pass against the previous
-APK: the content-digest routine reproduces its v2 digest, the v1 writer
-reproduces its `MANIFEST.MF`/`.SF` byte for byte, its own `.RSA` verifies, and
-re-signing with the previous digest reproduces its v2/v3 blocks exactly. It also
-refuses if the keystore does not hold the certificate that signed the previous
-APK (which would silently break in-place upgrades).
-
-`verify_apk.py` then checks the result independently: ZIP CRCs and alignment, v1
-digests plus the PKCS#7 signature, v2/v3 content digests recomputed from the
-file, the RSA signatures, the public key against the certificate, and that the
-embedded page matches `index.html`. It is worth calibrating it against a
-known-good APK (`verify_apk.py old.apk`) whenever it is changed.
-
-Signing material (`keys/*.p12`, `keys/password.txt`) is gitignored and must never
-be committed — anyone holding it can sign fake "updates" of the app.
+Headless JavaScript syntax and assembly checks can run without the Android toolchain.
+A real APK build requires the JDK, Gradle, Android SDK, Firebase dependencies and the
+original signing files above. No emulator or physical-device test is claimed until
+one is run.

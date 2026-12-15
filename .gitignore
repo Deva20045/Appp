@@ -12,3 +12,8 @@ pulse-mbbs.html
 # Python bytecode
 __pycache__/
 *.pyc
+
+# Android Gradle build output and local SDK config
+.gradle/
+tools/apk/app/build/
+local.properties
