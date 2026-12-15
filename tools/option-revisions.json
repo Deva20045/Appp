@@ -1,0 +1,1148 @@
+{
+  "date": "2026-12-15",
+  "scope": "Initial editorial source-backed pass, not an exhaustive clinical review. Medical distractors and answer indices unchanged.",
+  "sources": {
+    "pharm": {
+      "path": "tools/sources/pharm-app.html",
+      "sha256": "fafc3de562742b8f08647b8d3f7e9a357b8e51a32d858403f832b8c94787675f"
+    },
+    "surg": {
+      "repository": "Deva20045/Surgery",
+      "commit": "8c37b96bee6fdd57618ef22e6995d225fd26235e",
+      "path": "pulse-surgery-complete.html",
+      "sha256": "dd559b5107c7e66bf22105390223b75cffe23bf9bf3c09bc4d13e5ef895ba853"
+    },
+    "ortho": {
+      "repository": "Deva20045/ORTHO",
+      "commit": "96de691e3e5ae30cca176cb6b6cc48d779fa0533",
+      "path": "pulse-ortho-complete.html",
+      "sha256": "201a288f3c7502c7c07251d2452c61cabb6c05984c103fd6abae6c889a6a9c38"
+    }
+  },
+  "changes": [
+    {
+      "key": "pharm#314",
+      "source": "pharm",
+      "source_question_id": "PHARM-C5-037",
+      "before": [
+        "CYP2D6 metabolises which group of drugs?",
+        [
+          "Psychiatric drugs (antidepressants, antipsychotics), opioids and β-blockers",
+          "Anticoagulants and antiepileptics only",
+          "Anticancer drugs only",
+          "Antibiotics and antifungals"
+        ],
+        0,
+        "CYP2D6 metabolizes psychiatric drugs (antidepressants, antipsychotics), opioids and β-blockers. (Book p12)",
+        "",
+        12,
+        "CYP2D6"
+      ],
+      "after": [
+        "CYP2D6 metabolises which group of drugs?",
+        [
+          "Psychiatric drugs, opioids and β-blockers",
+          "Anticoagulants and antiepileptics only",
+          "Anticancer drugs only",
+          "Antibiotics and antifungals"
+        ],
+        0,
+        "CYP2D6 metabolizes psychiatric drugs (antidepressants, antipsychotics), opioids and β-blockers. (Book p12)",
+        "",
+        12,
+        "CYP2D6"
+      ],
+      "reason": "Remove examples, parenthetical teaching detail or an exhaustive list from the correct choice; retain the complete source explanation. No new distractors."
+    },
+    {
+      "key": "pharm#344",
+      "source": "pharm",
+      "source_question_id": "PHARM-C5-067",
+      "before": [
+        "Which of the following are listed as enzyme inhibitors?",
+        [
+          "Acute alcohol consumption, quinidine, isoniazid, cimetidine, ciprofloxacin, ketoconazole, valproate, erythromycin/clarithromycin, grapefruit juice and diethylcarbamazine",
+          "Griseofulvin, rifampicin, phenobarbital, carbamazepine and St. John's wort",
+          "Hydralazine, procainamide, dapsone and sulfonamide",
+          "Insulin, glucose and sodium bicarbonate"
+        ],
+        0,
+        "The inhibitor column lists acute alcohol consumption, quinidine, isoniazid, cimetidine, ciprofloxacin, ketoconazole, valproate, erythromycin/clarithromycin, grapefruit juice and diethylcarbamazine. (Book p14)",
+        "",
+        14,
+        "Enzyme inhibitors"
+      ],
+      "after": [
+        "Which of the following are listed as enzyme inhibitors?",
+        [
+          "Quinidine, cimetidine and ketoconazole",
+          "Griseofulvin, rifampicin, phenobarbital, carbamazepine and St. John's wort",
+          "Hydralazine, procainamide, dapsone and sulfonamide",
+          "Insulin, glucose and sodium bicarbonate"
+        ],
+        0,
+        "The inhibitor column lists acute alcohol consumption, quinidine, isoniazid, cimetidine, ciprofloxacin, ketoconazole, valproate, erythromycin/clarithromycin, grapefruit juice and diethylcarbamazine. (Book p14)",
+        "",
+        14,
+        "Enzyme inhibitors"
+      ],
+      "reason": "Remove examples, parenthetical teaching detail or an exhaustive list from the correct choice; retain the complete source explanation. No new distractors."
+    },
+    {
+      "key": "pharm#669",
+      "source": "pharm",
+      "source_question_id": "PHARM-C9-046",
+      "before": [
+        "The first step of preclinical trials is to:",
+        [
+          "Draft a protocol (expectation of drug / information of animals)",
+          "Submit to the human ethical committee",
+          "Obtain CDSCO approval",
+          "Submit a new drug application"
+        ],
+        0,
+        "Step 1 of the PCT sequence is 'Draft a Protocol (Expectation of drug / information of animals)'. (Book p26)",
+        "",
+        26,
+        "Drug Development and Preclinical Trials"
+      ],
+      "after": [
+        "The first step of preclinical trials is to:",
+        [
+          "Draft a protocol",
+          "Submit to the human ethical committee",
+          "Obtain CDSCO approval",
+          "Submit a new drug application"
+        ],
+        0,
+        "Step 1 of the PCT sequence is 'Draft a Protocol (Expectation of drug / information of animals)'. (Book p26)",
+        "",
+        26,
+        "Drug Development and Preclinical Trials"
+      ],
+      "reason": "Remove examples, parenthetical teaching detail or an exhaustive list from the correct choice; retain the complete source explanation. No new distractors."
+    },
+    {
+      "key": "pharm#727",
+      "source": "pharm",
+      "source_question_id": "PHARM-C10-005",
+      "before": [
+        "An 'Augmented' ADR is:",
+        [
+          "Dose-dependent (e.g. increased dose of captopril causing hypotension)",
+          "Dose-independent (e.g. hypersensitivity)",
+          "Seen after cessation of the drug",
+          "Due to therapeutic failure"
+        ],
+        0,
+        "Type 1, augmented, is dose-dependent, with the example of increased dose of captopril causing hypotension. (Book p29)",
+        "",
+        29,
+        "Adverse Drug Reaction (ADR)"
+      ],
+      "after": [
+        "An 'Augmented' ADR is:",
+        [
+          "Dose-dependent",
+          "Dose-independent (e.g. hypersensitivity)",
+          "Seen after cessation of the drug",
+          "Due to therapeutic failure"
+        ],
+        0,
+        "Type 1, augmented, is dose-dependent, with the example of increased dose of captopril causing hypotension. (Book p29)",
+        "",
+        29,
+        "Adverse Drug Reaction (ADR)"
+      ],
+      "reason": "Remove examples, parenthetical teaching detail or an exhaustive list from the correct choice; retain the complete source explanation. No new distractors."
+    },
+    {
+      "key": "pharm#729",
+      "source": "pharm",
+      "source_question_id": "PHARM-C10-007",
+      "before": [
+        "A 'Chronic' ADR is:",
+        [
+          "Dose and duration dependent (e.g. suppression of the hypothalamo-pituitary axis by chronic steroid)",
+          "Dose-independent",
+          "Present only after stopping the drug",
+          "A therapeutic failure"
+        ],
+        0,
+        "Type 3, chronic, is dose and duration dependent, with suppression of the hypothalamo-pituitary axis by chronic steroid as the example. (Book p29)",
+        "",
+        29,
+        "Adverse Drug Reaction (ADR)"
+      ],
+      "after": [
+        "A 'Chronic' ADR is:",
+        [
+          "Dose and duration dependent",
+          "Dose-independent",
+          "Present only after stopping the drug",
+          "A therapeutic failure"
+        ],
+        0,
+        "Type 3, chronic, is dose and duration dependent, with suppression of the hypothalamo-pituitary axis by chronic steroid as the example. (Book p29)",
+        "",
+        29,
+        "Adverse Drug Reaction (ADR)"
+      ],
+      "reason": "Remove examples, parenthetical teaching detail or an exhaustive list from the correct choice; retain the complete source explanation. No new distractors."
+    },
+    {
+      "key": "pharm#764",
+      "source": "pharm",
+      "source_question_id": "PHARM-C10-042",
+      "before": [
+        "The third indication for TDM is:",
+        [
+          "Drugs with variable metabolism (e.g. drugs metabolised by acetylation)",
+          "Drugs with zero-order kinetics only",
+          "Drugs given topically",
+          "Drugs with a wide therapeutic index"
+        ],
+        0,
+        "Indication 3 reads 'Drugs with variable metabolism (eg: drugs metabolised by acetylation)'. (Book p30)",
+        "",
+        30,
+        "Therapeutic Drug Monitoring (TDM)"
+      ],
+      "after": [
+        "The third indication for TDM is:",
+        [
+          "Drugs with variable metabolism",
+          "Drugs with zero-order kinetics only",
+          "Drugs given topically",
+          "Drugs with a wide therapeutic index"
+        ],
+        0,
+        "Indication 3 reads 'Drugs with variable metabolism (eg: drugs metabolised by acetylation)'. (Book p30)",
+        "",
+        30,
+        "Therapeutic Drug Monitoring (TDM)"
+      ],
+      "reason": "Remove examples, parenthetical teaching detail or an exhaustive list from the correct choice; retain the complete source explanation. No new distractors."
+    },
+    {
+      "key": "pharm#939",
+      "source": "pharm",
+      "source_question_id": "PHARM-C12-040",
+      "before": [
+        "The two sites on the AChE molecule are:",
+        [
+          "Esteratic site (breaks ester bonds) and anionic site (-vely charged)",
+          "Active site and allosteric site",
+          "Cationic site and hydrophobic site",
+          "Estrogenic and anionic site"
+        ],
+        0,
+        "The AChE drawing is labelled 'Esteratic site (breaks ester bonds)' and '-vely charged Anionic site'. (Book p39)",
+        "",
+        39,
+        "Parasympathetic Nervous System: Acetylcholine Mechanism"
+      ],
+      "after": [
+        "The two sites on the AChE molecule are:",
+        [
+          "Esteratic site and anionic site",
+          "Active site and allosteric site",
+          "Cationic site and hydrophobic site",
+          "Estrogenic and anionic site"
+        ],
+        0,
+        "The AChE drawing is labelled 'Esteratic site (breaks ester bonds)' and '-vely charged Anionic site'. (Book p39)",
+        "",
+        39,
+        "Parasympathetic Nervous System: Acetylcholine Mechanism"
+      ],
+      "reason": "Remove examples, parenthetical teaching detail or an exhaustive list from the correct choice; retain the complete source explanation. No new distractors."
+    },
+    {
+      "key": "pharm#3076",
+      "source": "pharm",
+      "source_question_id": "PHARM-C31-125",
+      "before": [
+        "According to the note at the foot of the page, increasing the dose of a drug:",
+        [
+          "Increases the drug effect only until the peak effect dose is reached, after which a ceiling is seen",
+          "Increases the drug effect indefinitely",
+          "Has no relation to drug effect",
+          "Produces toxicity before any analgesia"
+        ],
+        0,
+        "The note describes a rising effect with dose that plateaus - the ceiling effect - after the peak effect dose is reached. (Book p126)",
+        "",
+        126,
+        "Eluxadoline, Buprenorphine and the Ceiling Effect"
+      ],
+      "after": [
+        "According to the note at the foot of the page, increasing the dose of a drug:",
+        [
+          "Increases the drug effect until a ceiling is reached",
+          "Increases the drug effect indefinitely",
+          "Has no relation to drug effect",
+          "Produces toxicity before any analgesia"
+        ],
+        0,
+        "The note describes a rising effect with dose that plateaus - the ceiling effect - after the peak effect dose is reached. (Book p126)",
+        "",
+        126,
+        "Eluxadoline, Buprenorphine and the Ceiling Effect"
+      ],
+      "reason": "Remove examples, parenthetical teaching detail or an exhaustive list from the correct choice; retain the complete source explanation. No new distractors."
+    },
+    {
+      "key": "pharm#4915",
+      "source": "pharm",
+      "source_question_id": "PHARM-C51-009",
+      "before": [
+        "Amylin along with GLP-1 produces:",
+        [
+          "Delayed gastric emptying (dampens post-prandial hyperglycemia)",
+          "Increased gastric emptying",
+          "Increased glucagon release",
+          "Glycosuria"
+        ],
+        0,
+        "Diagram: delayed gastric emptying (dampens post-prandial hyperglycemia) by amylin + GLP-1. (Book p207)",
+        "",
+        207,
+        "Diabetes Mellitus and Physiology of Glucose Metabolism"
+      ],
+      "after": [
+        "Amylin along with GLP-1 produces:",
+        [
+          "Delayed gastric emptying",
+          "Increased gastric emptying",
+          "Increased glucagon release",
+          "Glycosuria"
+        ],
+        0,
+        "Diagram: delayed gastric emptying (dampens post-prandial hyperglycemia) by amylin + GLP-1. (Book p207)",
+        "",
+        207,
+        "Diabetes Mellitus and Physiology of Glucose Metabolism"
+      ],
+      "reason": "Remove examples, parenthetical teaching detail or an exhaustive list from the correct choice; retain the complete source explanation. No new distractors."
+    },
+    {
+      "key": "pharm#5005",
+      "source": "pharm",
+      "source_question_id": "PHARM-C52-029",
+      "before": [
+        "The side effects of sulfonylureas are:",
+        [
+          "Hypoglycemia and weight gain (S/E sulfonylureas > meglitinides)",
+          "Weight loss and lactic acidosis",
+          "Pancreatitis and angioedema",
+          "Edema and fractures"
+        ],
+        0,
+        "S/E: hypoglycemia; weight gain (S/E sulfonylureas > meglitinides). (Book p212)",
+        "",
+        212,
+        "Inhibitors of ATP-Sensitive K+ Channels: Sulfonylureas vs Meglitinides"
+      ],
+      "after": [
+        "The side effects of sulfonylureas are:",
+        [
+          "Hypoglycemia and weight gain",
+          "Weight loss and lactic acidosis",
+          "Pancreatitis and angioedema",
+          "Edema and fractures"
+        ],
+        0,
+        "S/E: hypoglycemia; weight gain (S/E sulfonylureas > meglitinides). (Book p212)",
+        "",
+        212,
+        "Inhibitors of ATP-Sensitive K+ Channels: Sulfonylureas vs Meglitinides"
+      ],
+      "reason": "Remove examples, parenthetical teaching detail or an exhaustive list from the correct choice; retain the complete source explanation. No new distractors."
+    },
+    {
+      "key": "pharm#5017",
+      "source": "pharm",
+      "source_question_id": "PHARM-C52-041",
+      "before": [
+        "The eye side effect of thiazolidinediones is:",
+        [
+          "Macular edema (must be differentiated from diabetic etiology)",
+          "Papilledema",
+          "Optic neuritis",
+          "Cataract"
+        ],
+        0,
+        "S/E: macular edema - must be differentiated from diabetic etiology. (Book p212)",
+        "",
+        212,
+        "Thiazolidinediones"
+      ],
+      "after": [
+        "The eye side effect of thiazolidinediones is:",
+        [
+          "Macular edema",
+          "Papilledema",
+          "Optic neuritis",
+          "Cataract"
+        ],
+        0,
+        "S/E: macular edema - must be differentiated from diabetic etiology. (Book p212)",
+        "",
+        212,
+        "Thiazolidinediones"
+      ],
+      "reason": "Remove examples, parenthetical teaching detail or an exhaustive list from the correct choice; retain the complete source explanation. No new distractors."
+    },
+    {
+      "key": "pharm#5166",
+      "source": "pharm",
+      "source_question_id": "PHARM-C55-020",
+      "before": [
+        "Glucocorticoids decrease inflammation by:",
+        [
+          "Decreasing inflammatory mediators (IL-1, IL-6, TNF-alpha) and increasing anti-inflammatory mediators (IL-10, annexin 1)",
+          "Increasing prostaglandins",
+          "Blocking histamine receptors only",
+          "Inhibiting complement cascade only"
+        ],
+        0,
+        "MOA: decreased IL-1, IL-6, TNF-alpha; increased IL-10, annexin 1. (Book p222)",
+        "",
+        222,
+        "Uses of Glucocorticoids"
+      ],
+      "after": [
+        "Glucocorticoids decrease inflammation by:",
+        [
+          "Decreasing IL-1, IL-6, TNF-alpha; increasing IL-10, annexin 1",
+          "Increasing prostaglandins",
+          "Blocking histamine receptors only",
+          "Inhibiting complement cascade only"
+        ],
+        0,
+        "MOA: decreased IL-1, IL-6, TNF-alpha; increased IL-10, annexin 1. (Book p222)",
+        "",
+        222,
+        "Uses of Glucocorticoids"
+      ],
+      "reason": "Remove examples, parenthetical teaching detail or an exhaustive list from the correct choice; retain the complete source explanation. No new distractors."
+    },
+    {
+      "key": "surg#1476",
+      "source": "surg",
+      "source_question_id": "SURG-C14-099",
+      "before": [
+        "Trousseau sign is:",
+        [
+          "Carpopedal spasm/obstetrician's hand; hand spasm when BP cuff inflated above systolic BP",
+          "Facial twitching on tapping",
+          "Knee jerk loss",
+          "Papilledema"
+        ],
+        0,
+        "Trousseau sign (Carpopedal spasm)/Obstetrician's hand: Spasm of hand when BP cuff inflated above systolic BP. (Book p89)",
+        "",
+        89,
+        "Hypoparathyroidism"
+      ],
+      "after": [
+        "Trousseau sign is:",
+        [
+          "Carpopedal spasm when BP cuff inflated above systolic BP",
+          "Facial twitching on tapping",
+          "Knee jerk loss",
+          "Papilledema"
+        ],
+        0,
+        "Trousseau sign (Carpopedal spasm)/Obstetrician's hand: Spasm of hand when BP cuff inflated above systolic BP. (Book p89)",
+        "",
+        89,
+        "Hypoparathyroidism"
+      ],
+      "reason": "Remove examples, parenthetical teaching detail or an exhaustive list from the correct choice; retain the complete source explanation. No new distractors."
+    },
+    {
+      "key": "surg#1477",
+      "source": "surg",
+      "source_question_id": "SURG-C14-100",
+      "before": [
+        "Trousseau sign indicates:",
+        [
+          "Neuromuscular hyperexcitability (hypocalcemia & hypoparathyroidism)",
+          "Hypokalemia",
+          "Hypercalcemia",
+          "Neuropathy"
+        ],
+        0,
+        "D/t neuromuscular hyperexcitability; Seen in hypocalcemia & hypoparathyroidism. (Book p89)",
+        "",
+        89,
+        "Hypoparathyroidism"
+      ],
+      "after": [
+        "Trousseau sign indicates:",
+        [
+          "Neuromuscular hyperexcitability",
+          "Hypokalemia",
+          "Hypercalcemia",
+          "Neuropathy"
+        ],
+        0,
+        "D/t neuromuscular hyperexcitability; Seen in hypocalcemia & hypoparathyroidism. (Book p89)",
+        "",
+        89,
+        "Hypoparathyroidism"
+      ],
+      "reason": "Remove examples, parenthetical teaching detail or an exhaustive list from the correct choice; retain the complete source explanation. No new distractors."
+    },
+    {
+      "key": "surg#1539",
+      "source": "surg",
+      "source_question_id": "SURG-C15-058",
+      "before": [
+        "Haematogenous spread of FTC classically produces:",
+        [
+          "Pulsatile bony mets (highly vascular, osteolytic > osteoblastic)",
+          "Sclerotic bony mets",
+          "Liver mets first",
+          "Brain mets first"
+        ],
+        0,
+        "Haematogenous: pulsatile bony mets - highly vascular; osteolytic > osteoblastic. (Book p95)",
+        "",
+        95,
+        "FTC: Basics, Features & Spread"
+      ],
+      "after": [
+        "Haematogenous spread of FTC classically produces:",
+        [
+          "Pulsatile bony mets",
+          "Sclerotic bony mets",
+          "Liver mets first",
+          "Brain mets first"
+        ],
+        0,
+        "Haematogenous: pulsatile bony mets - highly vascular; osteolytic > osteoblastic. (Book p95)",
+        "",
+        95,
+        "FTC: Basics, Features & Spread"
+      ],
+      "reason": "Remove examples, parenthetical teaching detail or an exhaustive list from the correct choice; retain the complete source explanation. No new distractors."
+    },
+    {
+      "key": "surg#1649",
+      "source": "surg",
+      "source_question_id": "SURG-C16-040",
+      "before": [
+        "Graves' disease is:",
+        [
+          "Autoimmune condition (female > male), m/c cause of hyperthyroidism",
+          "A viral thyroiditis",
+          "Iodine deficiency disease",
+          "A pituitary adenoma"
+        ],
+        0,
+        "Autoimmune (female > male); m/c cause of hyperthyroidism. (Book p104)",
+        "",
+        104,
+        "Graves: Basics & Eye Signs"
+      ],
+      "after": [
+        "Graves' disease is:",
+        [
+          "Autoimmune condition",
+          "A viral thyroiditis",
+          "Iodine deficiency disease",
+          "A pituitary adenoma"
+        ],
+        0,
+        "Autoimmune (female > male); m/c cause of hyperthyroidism. (Book p104)",
+        "",
+        104,
+        "Graves: Basics & Eye Signs"
+      ],
+      "reason": "Remove examples, parenthetical teaching detail or an exhaustive list from the correct choice; retain the complete source explanation. No new distractors."
+    },
+    {
+      "key": "surg#2055",
+      "source": "surg",
+      "source_question_id": "SURG-C19-108",
+      "before": [
+        "Transoral incisionless fundoplication is a:",
+        [
+          "NOTES (natural orifice transluminal endoscopic surgery) procedure",
+          "Laparoscopic procedure",
+          "Open thoracic procedure",
+          "Radiological procedure"
+        ],
+        0,
+        "Transoral incisionless fundoplication: NOTES procedure. (Book p133)",
+        "",
+        133,
+        "Collis Gastroplasty & Newer Modalities"
+      ],
+      "after": [
+        "Transoral incisionless fundoplication is a:",
+        [
+          "NOTES procedure",
+          "Laparoscopic procedure",
+          "Open thoracic procedure",
+          "Radiological procedure"
+        ],
+        0,
+        "Transoral incisionless fundoplication: NOTES procedure. (Book p133)",
+        "",
+        133,
+        "Collis Gastroplasty & Newer Modalities"
+      ],
+      "reason": "Remove examples, parenthetical teaching detail or an exhaustive list from the correct choice; retain the complete source explanation. No new distractors."
+    },
+    {
+      "key": "surg#2189",
+      "source": "surg",
+      "source_question_id": "SURG-C20-114",
+      "before": [
+        "In an unstable patient with suspected Boerhaave syndrome, the investigation done is:",
+        [
+          "Contrast study with iohexol (safer than barium if there is a leak)",
+          "Barium swallow",
+          "MRI",
+          "Manometry"
+        ],
+        0,
+        "Unstable: contrast study (iohexol > diatrizoate) - safer than barium in case of leak through the perforation. (Book p143)",
+        "",
+        143,
+        "Boerhaave Syndrome"
+      ],
+      "after": [
+        "In an unstable patient with suspected Boerhaave syndrome, the investigation done is:",
+        [
+          "Contrast study with iohexol",
+          "Barium swallow",
+          "MRI",
+          "Manometry"
+        ],
+        0,
+        "Unstable: contrast study (iohexol > diatrizoate) - safer than barium in case of leak through the perforation. (Book p143)",
+        "",
+        143,
+        "Boerhaave Syndrome"
+      ],
+      "reason": "Remove examples, parenthetical teaching detail or an exhaustive list from the correct choice; retain the complete source explanation. No new distractors."
+    },
+    {
+      "key": "surg#7754",
+      "source": "surg",
+      "source_question_id": "SURG-C58-138",
+      "before": [
+        "ACTIVE EXTERNAL rewarming methods:",
+        [
+          "Heating pad, warm water/blankets/water bottles, warm water immersion, convection heaters (lamps & radiant warmers)",
+          "Gastric lavage",
+          "CPB",
+          "Heated IV fluids"
+        ],
+        0,
+        "Heating pad, warm water/blankets/water bottles, warm water immersion, convection heaters (lamps & radiant warmers) (Book p450)",
+        "",
+        450,
+        "Hypothermia: Stages, Rewarming, Frostbite and Trench Foot"
+      ],
+      "after": [
+        "Which is an ACTIVE EXTERNAL rewarming method?",
+        [
+          "Heating pad",
+          "Gastric lavage",
+          "CPB",
+          "Heated IV fluids"
+        ],
+        0,
+        "Heating pad, warm water/blankets/water bottles, warm water immersion, convection heaters (lamps & radiant warmers) (Book p450)",
+        "",
+        450,
+        "Hypothermia: Stages, Rewarming, Frostbite and Trench Foot"
+      ],
+      "reason": "Remove examples, parenthetical teaching detail or an exhaustive list from the correct choice; retain the complete source explanation. No new distractors."
+    },
+    {
+      "key": "surg#7865",
+      "source": "surg",
+      "source_question_id": "SURG-C59-098",
+      "before": [
+        "STOPPA'S repair:",
+        [
+          "Open pre-peritoneal repair; mesh held in place d/t Pascal's law; used in recurrent inguinal hernia",
+          "Laparoscopic repair",
+          "Suture only repair",
+          "Plug repair"
+        ],
+        0,
+        "Open pre-peritoneal repair; mesh held in place d/t Pascal's law; used in recurrent inguinal hernia (Book p457)",
+        "",
+        457,
+        "Laparoscopic Inguinal Hernia Surgery (TEP / TAPP) and Stoppa's"
+      ],
+      "after": [
+        "STOPPA'S repair:",
+        [
+          "Open pre-peritoneal repair",
+          "Laparoscopic repair",
+          "Suture only repair",
+          "Plug repair"
+        ],
+        0,
+        "Open pre-peritoneal repair; mesh held in place d/t Pascal's law; used in recurrent inguinal hernia (Book p457)",
+        "",
+        457,
+        "Laparoscopic Inguinal Hernia Surgery (TEP / TAPP) and Stoppa's"
+      ],
+      "reason": "Remove examples, parenthetical teaching detail or an exhaustive list from the correct choice; retain the complete source explanation. No new distractors."
+    },
+    {
+      "key": "ortho#1724",
+      "source": "ortho",
+      "source_question_id": "ORTHO-C13-033",
+      "before": [
+        "The BEST parameter of nerve conduction study is:",
+        [
+          "Nerve conduction velocity — velocity of impulse through different nerve segments",
+          "Electromyography",
+          "Latency only",
+          "Amplitude only"
+        ],
+        0,
+        "Nerve conduction velocity (best) measures velocity of impulse transmitted through different segments of the nerve. (Book p107)",
+        "",
+        107,
+        "Management"
+      ],
+      "after": [
+        "The BEST parameter of nerve conduction study is:",
+        [
+          "Nerve conduction velocity",
+          "Electromyography",
+          "Latency only",
+          "Amplitude only"
+        ],
+        0,
+        "Nerve conduction velocity (best) measures velocity of impulse transmitted through different segments of the nerve. (Book p107)",
+        "",
+        107,
+        "Management"
+      ],
+      "reason": "Remove examples, parenthetical teaching detail or an exhaustive list from the correct choice; retain the complete source explanation. No new distractors."
+    },
+    {
+      "key": "ortho#1746",
+      "source": "ortho",
+      "source_question_id": "ORTHO-C13-055",
+      "before": [
+        "Motor supply of axillary nerve includes:",
+        [
+          "Deltoid (abduction of shoulder) and teres minor (external rotation)",
+          "Supraspinatus and infraspinatus",
+          "Biceps and brachialis",
+          "Serratus anterior"
+        ],
+        0,
+        "Deltoid (abduction of shoulder), teres minor (external rotation of shoulder). (Book p109)",
+        "",
+        109,
+        "Specific nerve injuries"
+      ],
+      "after": [
+        "Motor supply of axillary nerve includes:",
+        [
+          "Deltoid and teres minor",
+          "Supraspinatus and infraspinatus",
+          "Biceps and brachialis",
+          "Serratus anterior"
+        ],
+        0,
+        "Deltoid (abduction of shoulder), teres minor (external rotation of shoulder). (Book p109)",
+        "",
+        109,
+        "Specific nerve injuries"
+      ],
+      "reason": "Remove examples, parenthetical teaching detail or an exhaustive list from the correct choice; retain the complete source explanation. No new distractors."
+    },
+    {
+      "key": "ortho#1761",
+      "source": "ortho",
+      "source_question_id": "ORTHO-C13-070",
+      "before": [
+        "Correct order of brachial plexus components is:",
+        [
+          "Roots → trunks (upper, middle, lower) → divisions (anterior & posterior) → cords (lateral, medial, posterior)",
+          "Roots → cords → trunks → divisions",
+          "Trunks → roots → cords → divisions",
+          "Divisions → roots → trunks → cords"
+        ],
+        0,
+        "Roots; trunks upper, middle, lower; divisions anterior & posterior; cords lateral, medial, posterior. (Book p109)",
+        "",
+        109,
+        "Brachial plexus"
+      ],
+      "after": [
+        "Correct order of brachial plexus components is:",
+        [
+          "Roots → trunks → divisions → cords",
+          "Roots → cords → trunks → divisions",
+          "Trunks → roots → cords → divisions",
+          "Divisions → roots → trunks → cords"
+        ],
+        0,
+        "Roots; trunks upper, middle, lower; divisions anterior & posterior; cords lateral, medial, posterior. (Book p109)",
+        "",
+        109,
+        "Brachial plexus"
+      ],
+      "reason": "Remove examples, parenthetical teaching detail or an exhaustive list from the correct choice; retain the complete source explanation. No new distractors."
+    },
+    {
+      "key": "ortho#1771",
+      "source": "ortho",
+      "source_question_id": "ORTHO-C13-080",
+      "before": [
+        "Suprascapular nerve motor supply is:",
+        [
+          "Supraspinatus (shoulder abduction) and infraspinatus (external rotation)",
+          "Deltoid and teres minor",
+          "Biceps and brachialis",
+          "Serratus anterior"
+        ],
+        0,
+        "Supraspinatus: shoulder abduction; infraspinatus: external rotation of shoulder. (Book p110)",
+        "",
+        110,
+        "Brachial plexus"
+      ],
+      "after": [
+        "Suprascapular nerve motor supply is:",
+        [
+          "Supraspinatus and infraspinatus",
+          "Deltoid and teres minor",
+          "Biceps and brachialis",
+          "Serratus anterior"
+        ],
+        0,
+        "Supraspinatus: shoulder abduction; infraspinatus: external rotation of shoulder. (Book p110)",
+        "",
+        110,
+        "Brachial plexus"
+      ],
+      "reason": "Remove examples, parenthetical teaching detail or an exhaustive list from the correct choice; retain the complete source explanation. No new distractors."
+    },
+    {
+      "key": "ortho#1821",
+      "source": "ortho",
+      "source_question_id": "ORTHO-C14-041",
+      "before": [
+        "Sites of ulnar nerve injury are:",
+        [
+          "Cubital tunnel (behind medial epicondyle) and Guyon's canal (under piso-hamate ligament)",
+          "Carpal tunnel and cubital tunnel",
+          "Pronator teres and Guyon's canal",
+          "Axilla and spiral groove"
+        ],
+        0,
+        "1 cubital tunnel (behind medial epicondyle); 2 Guyon's canal (under piso-hamate ligament). (Book p115)",
+        "",
+        115,
+        "Ulnar nerve"
+      ],
+      "after": [
+        "Sites of ulnar nerve injury are:",
+        [
+          "Cubital tunnel and Guyon's canal",
+          "Carpal tunnel and cubital tunnel",
+          "Pronator teres and Guyon's canal",
+          "Axilla and spiral groove"
+        ],
+        0,
+        "1 cubital tunnel (behind medial epicondyle); 2 Guyon's canal (under piso-hamate ligament). (Book p115)",
+        "",
+        115,
+        "Ulnar nerve"
+      ],
+      "reason": "Remove examples, parenthetical teaching detail or an exhaustive list from the correct choice; retain the complete source explanation. No new distractors."
+    },
+    {
+      "key": "ortho#1827",
+      "source": "ortho",
+      "source_question_id": "ORTHO-C14-047",
+      "before": [
+        "Egawa test evaluates:",
+        [
+          "Dorsal interossei (abduction of 2nd-5th fingers) by moving middle finger away from midline",
+          "Palmar interossei",
+          "Adductor pollicis",
+          "Lumbricals"
+        ],
+        0,
+        "Egawa test: dorsal interossei (abduction of 2nd, 3rd, 4th, 5th fingers); method: moving middle finger away from midline. (Book p116)",
+        "",
+        116,
+        "Ulnar tests"
+      ],
+      "after": [
+        "Egawa test evaluates:",
+        [
+          "Dorsal interossei",
+          "Palmar interossei",
+          "Adductor pollicis",
+          "Lumbricals"
+        ],
+        0,
+        "Egawa test: dorsal interossei (abduction of 2nd, 3rd, 4th, 5th fingers); method: moving middle finger away from midline. (Book p116)",
+        "",
+        116,
+        "Ulnar tests"
+      ],
+      "reason": "Remove examples, parenthetical teaching detail or an exhaustive list from the correct choice; retain the complete source explanation. No new distractors."
+    },
+    {
+      "key": "ortho#1872",
+      "source": "ortho",
+      "source_question_id": "ORTHO-C14-092",
+      "before": [
+        "Phalen's test and reverse Phalen's test require holding the position for:",
+        [
+          "Approx 1 minute, producing dull aching pain, numbness, paraesthesia, tingling along median nerve distribution",
+          "30 seconds",
+          "5 minutes",
+          "10 seconds"
+        ],
+        0,
+        "Position held for approx 1 minute → dull aching pain, numbness, paraesthesia, tingling along median nerve distribution. (Book p121)",
+        "",
+        121,
+        "Carpal tunnel syndrome"
+      ],
+      "after": [
+        "Phalen's test and reverse Phalen's test require holding the position for:",
+        [
+          "Approx 1 minute",
+          "30 seconds",
+          "5 minutes",
+          "10 seconds"
+        ],
+        0,
+        "Position held for approx 1 minute → dull aching pain, numbness, paraesthesia, tingling along median nerve distribution. (Book p121)",
+        "",
+        121,
+        "Carpal tunnel syndrome"
+      ],
+      "reason": "Remove examples, parenthetical teaching detail or an exhaustive list from the correct choice; retain the complete source explanation. No new distractors."
+    },
+    {
+      "key": "ortho#1873",
+      "source": "ortho",
+      "source_question_id": "ORTHO-C14-093",
+      "before": [
+        "The BEST clinical test for CTS is:",
+        [
+          "Durkan's test — direct median nerve compression between thenar & hypothenar eminence for 30 seconds",
+          "Phalen's test",
+          "Tourniquet test",
+          "Tinel's at elbow"
+        ],
+        0,
+        "Durkan's test: best clinical test; direct median nerve compression between thenar & hypothenar eminence for 30 seconds → reproduces symptoms. (Book p121)",
+        "",
+        121,
+        "Carpal tunnel syndrome"
+      ],
+      "after": [
+        "The BEST clinical test for CTS is:",
+        [
+          "Durkan's test",
+          "Phalen's test",
+          "Tourniquet test",
+          "Tinel's at elbow"
+        ],
+        0,
+        "Durkan's test: best clinical test; direct median nerve compression between thenar & hypothenar eminence for 30 seconds → reproduces symptoms. (Book p121)",
+        "",
+        121,
+        "Carpal tunnel syndrome"
+      ],
+      "reason": "Remove examples, parenthetical teaching detail or an exhaustive list from the correct choice; retain the complete source explanation. No new distractors."
+    },
+    {
+      "key": "ortho#1874",
+      "source": "ortho",
+      "source_question_id": "ORTHO-C14-094",
+      "before": [
+        "IOC for carpal tunnel syndrome is:",
+        [
+          "Nerve conduction studies — decreased velocity due to compression under flexor retinaculum",
+          "X-ray",
+          "MRI wrist",
+          "USG"
+        ],
+        0,
+        "Nerve conduction studies: IOC; determines velocity; decreased velocity d/t nerve compression under flexor retinaculum. (Book p121)",
+        "",
+        121,
+        "Carpal tunnel syndrome"
+      ],
+      "after": [
+        "IOC for carpal tunnel syndrome is:",
+        [
+          "Nerve conduction studies",
+          "X-ray",
+          "MRI wrist",
+          "USG"
+        ],
+        0,
+        "Nerve conduction studies: IOC; determines velocity; decreased velocity d/t nerve compression under flexor retinaculum. (Book p121)",
+        "",
+        121,
+        "Carpal tunnel syndrome"
+      ],
+      "reason": "Remove examples, parenthetical teaching detail or an exhaustive list from the correct choice; retain the complete source explanation. No new distractors."
+    },
+    {
+      "key": "ortho#1906",
+      "source": "ortho",
+      "source_question_id": "ORTHO-C15-018",
+      "before": [
+        "Epiphyseal tumours are:",
+        [
+          "Chondroblastoma (growth plate visible, child) and giant cell tumor (no growth plate, adult)",
+          "Osteosarcoma and osteochondroma",
+          "Ewing's and adamantinoma",
+          "Osteoid osteoma and UBC"
+        ],
+        0,
+        "Epiphysis: chondroblastoma growth plate visible (child); giant cell tumor no growth plate (adult). (Book p124)",
+        "",
+        124,
+        "Location classification"
+      ],
+      "after": [
+        "Epiphyseal tumours are:",
+        [
+          "Chondroblastoma and giant cell tumor",
+          "Osteosarcoma and osteochondroma",
+          "Ewing's and adamantinoma",
+          "Osteoid osteoma and UBC"
+        ],
+        0,
+        "Epiphysis: chondroblastoma growth plate visible (child); giant cell tumor no growth plate (adult). (Book p124)",
+        "",
+        124,
+        "Location classification"
+      ],
+      "reason": "Remove examples, parenthetical teaching detail or an exhaustive list from the correct choice; retain the complete source explanation. No new distractors."
+    },
+    {
+      "key": "ortho#1908",
+      "source": "ortho",
+      "source_question_id": "ORTHO-C15-020",
+      "before": [
+        "Metaphyseal tumours include:",
+        [
+          "Osteosarcoma, osteochondroma, aneurysmal bone cyst, unicameral bone cyst, non-ossifying fibroma, chondromyxoid fibroma",
+          "Ewing's and adamantinoma",
+          "GCT and chondroblastoma",
+          "Chordoma and myeloma"
+        ],
+        0,
+        "Metaphysis: osteosarcoma, osteochondroma, ABC, unicameral bone cyst, NOF, chondromyxoid fibroma. (Book p124)",
+        "",
+        124,
+        "Location classification"
+      ],
+      "after": [
+        "Metaphyseal tumours include:",
+        [
+          "Osteosarcoma and osteochondroma",
+          "Ewing's and adamantinoma",
+          "GCT and chondroblastoma",
+          "Chordoma and myeloma"
+        ],
+        0,
+        "Metaphysis: osteosarcoma, osteochondroma, ABC, unicameral bone cyst, NOF, chondromyxoid fibroma. (Book p124)",
+        "",
+        124,
+        "Location classification"
+      ],
+      "reason": "Remove examples, parenthetical teaching detail or an exhaustive list from the correct choice; retain the complete source explanation. No new distractors."
+    },
+    {
+      "key": "ortho#2554",
+      "source": "ortho",
+      "source_question_id": "ORTHO-C21-043",
+      "before": [
+        "The pathoanatomy of CTEV begins with:",
+        [
+          "Hypoplastic (small) talus -> talonavicular joint dislocation -> unstable foot -> pull by tendoachilles and tibialis posterior -> deformity",
+          "A large talus",
+          "Tibial hypoplasia",
+          "Patellar dislocation"
+        ],
+        0,
+        "Pathoanatomy: hypoplastic talus (small) -> talonavicular joint dislocation -> unstable foot -> pull by tendoachilles and tibialis posterior -> deformity (foot appears pulled posteriorly and medially). (Book p169)",
+        "",
+        169,
+        "CTEV Pathoanatomy"
+      ],
+      "after": [
+        "The pathoanatomy of CTEV begins with:",
+        [
+          "Hypoplastic (small) talus",
+          "A large talus",
+          "Tibial hypoplasia",
+          "Patellar dislocation"
+        ],
+        0,
+        "Pathoanatomy: hypoplastic talus (small) -> talonavicular joint dislocation -> unstable foot -> pull by tendoachilles and tibialis posterior -> deformity (foot appears pulled posteriorly and medially). (Book p169)",
+        "",
+        169,
+        "CTEV Pathoanatomy"
+      ],
+      "reason": "Remove examples, parenthetical teaching detail or an exhaustive list from the correct choice; retain the complete source explanation. No new distractors."
+    },
+    {
+      "key": "ortho#2950",
+      "source": "ortho",
+      "source_question_id": "ORTHO-C24-115",
+      "before": [
+        "Conditions under spondyloarthropathies include all EXCEPT:",
+        [
+          "Ankylosing spondylitis (m/c), psoriatic arthritis, enteropathic arthritis, reactive arthritis",
+          "Gout",
+          "Pseudogout",
+          "Charcot joint"
+        ],
+        0,
+        "Conditions: 1. ankylosing spondylitis (m/c), 2. psoriatic arthritis, 3. enteropathic arthritis, 4. reactive arthritis. (Book p196)",
+        "",
+        196,
+        "Spondyloarthropathies"
+      ],
+      "after": [
+        "Which option lists conditions classified as spondyloarthropathies?",
+        [
+          "Ankylosing spondylitis (m/c), psoriatic arthritis, enteropathic arthritis, reactive arthritis",
+          "Gout",
+          "Pseudogout",
+          "Charcot joint"
+        ],
+        0,
+        "Conditions: 1. ankylosing spondylitis (m/c), 2. psoriatic arthritis, 3. enteropathic arthritis, 4. reactive arthritis. (Book p196)",
+        "",
+        196,
+        "Spondyloarthropathies"
+      ],
+      "reason": "Repair internally contradictory EXCEPT stem using the source explanation; keep the original correct option and all distractors."
+    }
+  ],
+  "baseline_bank_sha256": "f7f0baf151792d250b408de0db46ba6571865ed5550add09f1b0b4fa7eb9e734",
+  "revised_bank_sha256": "d6ea1578281cb6a854083b3d85f87d115acd8e7e0be8f61e1a6559eb6603e2fe"
+}

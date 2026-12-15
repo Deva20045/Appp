@@ -7,7 +7,7 @@ only in the Android app's Settings. When signed in and online, the native Fireba
 SDK syncs the user's progress to Firestore. The WebView itself remains network
 blocked.
 
-Package: `com.deva20045.pulsembbs` · current source release: **1.5 / versionCode 6**.
+Package: `com.deva20045.pulsembbs` · current source release: **1.6 / versionCode 7**.
 The app requests `INTERNET` only for native Firebase Authentication/Firestore,
 plus the existing `VIBRATE` and `ACCESS_NETWORK_STATE` permissions.
 
@@ -72,8 +72,8 @@ cd tools/apk
 ./build.sh
 ```
 
-The output is `PULSE-MBBS-offline.apk` in the repository root. It is version 1.5 /
-code 6, so it upgrades 1.4 in place when signed with the original key. The source
+The output is `PULSE-MBBS-offline.apk` in the repository root. It is version 1.6 /
+code 7, so it upgrades 1.5 and earlier versions in place when signed with the original key. The source
 manifest and the build use the same version.
 
 ## Progress backups
@@ -89,3 +89,17 @@ Headless JavaScript syntax and assembly checks can run without the Android toolc
 A real APK build requires the JDK, Gradle, Android SDK, Firebase dependencies and the
 original signing files above. No emulator or physical-device test is claimed until
 one is run.
+
+## Build using existing Appp repository secrets (no local key needed)
+
+`.github/workflows/android-release.yml` installs JDK/Gradle/Android SDK on the
+GitHub-hosted runner and restores the original key using the repository Actions
+secrets `PULSE_SIGNING_KEY_B64` and `PULSE_SIGNING_PASSWORD`. Secret values are
+never needed in chat or the local checkout. Lack of permission to list secrets
+through an integration does not mean they are missing; the workflow checks them.
+
+Pushes with relevant changes to `arena/**` trigger the build, or dispatch the
+workflow for the current branch. It checks source/web consistency, signs, verifies
+certificate/package/version and exact embedded HTML, removes runner signing
+files, commits only the verified APK to that same branch, and uploads an artifact.
+Do not generate new signing material or change `com.deva20045.pulsembbs`.
