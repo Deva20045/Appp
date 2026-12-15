@@ -16,7 +16,17 @@ which is not evidence that secrets are missing. No secret values were accessed.
 Prepared version **1.6 / code 7** in Gradle and workflow verification/artifact labels;
 added web reassembly/audit/editorial-integrity checks before signing. This supersedes
 the earlier claims below that missing local signing files blocked all release paths.
-Build and publication outcome will be recorded after pushing the current branch.
+Build **succeeded** in GitHub Actions run
+https://github.com/Deva20045/Appp/actions/runs/49469635638 for source commit
+`d85556746d83af9628831a9798260758a76f4b18`. The workflow restored the signing
+secrets, signed and verified version 1.6/code 7 and committed the APK to this branch
+as `72723e7`. Fast-forwarded that bot commit locally and independently confirmed
+embedded HTML equality. APK SHA-256:
+`71345613260001965b358364ea90706de949de05366116ac3a1707a46069380a`.
+Current HTML SHA-256:
+`2a024bf824102bd3f8ea7d572c0f4b3b515e895fcd665cd0ec32d97e1855e305`.
+Only this session branch has been pushed; no main merge or website deployment.
+Native-device/Google sign-in testing remains outstanding.
 Do not switch branches or treat the separate historical `/MBBS/` site as the Android
 build repository. `tools/RELEASE-STATUS.md` contains the corrected build path.
 

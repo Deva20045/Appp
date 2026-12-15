@@ -27,12 +27,23 @@ offline native-bridge smoke test. This is not Android-device testing.
 
 ## Android release: GitHub Actions signing path
 
-Target release: **1.6 / versionCode 7**, unchanged package
-`com.deva20045.pulsembbs` and original signing certificate. This checkout does not
-need signing files or a local Android SDK: the existing Appp Actions workflow
-restores the key on the runner from `PULSE_SIGNING_KEY_B64` and
-`PULSE_SIGNING_PASSWORD`, installs JDK/Gradle/SDK, builds and verifies the APK,
-removes signing files, then commits only the APK to the triggering branch.
+**Built and verified: 1.6 / versionCode 7.**
+
+- Successful run: https://github.com/Deva20045/Appp/actions/runs/49469635638
+- Source commit: `d85556746d83af9628831a9798260758a76f4b18`
+- Signed APK bot commit on the same branch: `72723e7`
+- APK SHA-256: `71345613260001965b358364ea90706de949de05366116ac3a1707a46069380a`
+- HTML SHA-256: `2a024bf824102bd3f8ea7d572c0f4b3b515e895fcd665cd0ec32d97e1855e305`
+- GitHub verified the original release certificate, unchanged package
+  `com.deva20045.pulsembbs`, new version and byte-identical embedded HTML.
+- The bot APK commit was fast-forwarded into this checkout and embedded HTML was
+  independently compared to `index.html` locally. Native-device/Firebase sign-in
+  testing is still outstanding.
+
+The Appp Actions workflow restores the original key on its runner from
+`PULSE_SIGNING_KEY_B64` and `PULSE_SIGNING_PASSWORD`, installs JDK/Gradle/SDK,
+builds and verifies the APK, removes signing files, then commits only the APK to
+the triggering branch. No local signing-key upload was needed.
 
 The user confirmed the secrets are already in this repository. Prior successful
 workflow runs were verified. The current integration cannot list secret names
@@ -42,8 +53,7 @@ values in chat, print them, or generate replacement signing material.
 The workflow checks reassembled HTML, the editorial manifest, original signing
 certificate, Android package/version and byte-identical bundled HTML. A successful
 run verifies the build/signature/payload, not Google sign-in on a physical device.
-See `tools/apk/README.md`. Until that run succeeds, the existing tracked APK must
-not be described as containing this web update.
+See `tools/apk/README.md`. Run 49469635638 completed successfully; the tracked APK now contains this web update.
 
 The web-update ZIP intentionally excludes the APK. Get the updated APK from the
 successful Actions run or its bot commit on the same branch.
