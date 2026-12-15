@@ -40,7 +40,7 @@ const ACCENTS = {
   rose:   {name:'Rose',   accent:'#A63E63', ecg:'#CE5380', a1:'#D05C86', a2:'#9E3F62', ball:'#C0507A', ball2:'#94385C'},
   slate:  {name:'Slate',  accent:'#3A4148', ecg:'#5A646C', a1:'#5A646C', a2:'#3C4349', ball:'#545C64', ball2:'#3B4248'}
 };
-const DEFAULT = {xp:0, streak:0, lastDay:null, done:{}, wrong:{}, flags:{}, srs:{}, last:null, unlockAll:false,
+const DEFAULT = {xp:0, streak:0, lastDay:null, done:{}, cardsDone:{}, wrong:{}, flags:{}, srs:{}, last:null, unlockAll:false,
   prefs:{theme:'light', accent:'maroon', fs:2, haptics:true, goal:50, shuffleOpts:true, recallFirst:false}, log:{}, subStats:{}, tests:[], mock:null,
   notes:{}, edits:{}, unitStats:{}, time:{}, pace:{n:0, ms:0}};
 /* Personal corrections: original bank and question keys are never mutated. */
@@ -76,8 +76,19 @@ function openQuestionEditor(key){
   drawQuestionEditor();
 }
 function closeQuestionEditor(force){
-  if(!force && editDraft && editDraft.dirty && !confirm('Discard your unsaved question changes?')) return;
+  if(!force && editDraft && editDraft.dirty && !confirm('Discard your unsaved question changes?')) return false;
   editDraft=null; document.getElementById('questionEditor')?.remove(); document.body.style.overflow='';
+  if(typeof cloudDeferred!=='undefined' && cloudDeferred) setTimeout(resumeDeferredCloud,0);
+  return true;
+}
+function syncEditorFields(){
+  if(!editDraft) return;
+  const d=editDraft, stem=document.getElementById('editStem'), exp=document.getElementById('editExplanation');
+  if(stem) d.q[0]=stem.value;
+  if(exp) d.q[3]=exp.value;
+  document.querySelectorAll('[data-edit-option]').forEach(el=>{ d.q[1][+el.dataset.editOption]=el.value; });
+  const selected=document.querySelector('input[name="editCorrect"]:checked');
+  if(selected) d.q[2]=+selected.value;
 }
 function optionsEditorBlock(q){
   if (typeof richKind!=='function') return '';
@@ -114,24 +125,26 @@ function drawQuestionEditor(){
           closeQuestionEditor(true);render();toast('Original restored. Past scores are unchanged.');
         }return;
       }
-      if(t.closest('[data-edit-add]')){if(d.q[1].length<26){d.q[1].push('');d.dirty=true;drawQuestionEditor();}return;}
+      if(t.closest('[data-edit-add]')){if(d.q[1].length<26){syncEditorFields();d.q[1].push('');d.dirty=true;drawQuestionEditor();}return;}
       const rm=t.closest('[data-edit-remove]');if(rm && d.q[1].length>2){
-        const i=+rm.dataset.editRemove;d.q[1].splice(i,1);
+        syncEditorFields();const i=+rm.dataset.editRemove;d.q[1].splice(i,1);
         if(d.q[2]===i)d.q[2]=-1;else if(d.q[2]>i)d.q[2]--;
         d.dirty=true;drawQuestionEditor();return;
       }
     });
-    el.addEventListener('input',e=>{
+    const updateField=e=>{
       if(!editDraft)return;const t=e.target;
       if(t.id==='editStem')d.q[0]=t.value;
       if(t.id==='editExplanation')d.q[3]=t.value;
       if(t.hasAttribute('data-edit-option'))d.q[1][+t.dataset.editOption]=t.value;
       if(t.name==='editCorrect')d.q[2]=+t.value;
       d.dirty=true;
-    });
+    };
+    el.addEventListener('input',updateField);
+    el.addEventListener('change',e=>{ if(e.target.name==='editCorrect') updateField(e); });
   }
   el.innerHTML='<div class="editor-panel"><div class="editor-heading"><div><h2 id="editorTitle">Edit question</h2><p>'+esc(subjectById(d.sid).name)+' · Question '+(d.qi+1)+'</p></div><button type="button" data-edit-close aria-label="Close editor">×</button></div>'
-    + '<div class="editor-scroll"><p class="editor-help">Add the missing case or matching lists below. Changes stay on this device and are included in progress backups. Past scores are not recalculated; an already answered question uses the correction on its next attempt.</p>'
+    + '<div class="editor-scroll"><p class="editor-help">Changes update this question immediately, including in future attempts. They stay on this device and are included in backups and Google sync when signed in. Past answers and scores are not recalculated.</p>'
     + '<label for="editStem">Question / full case</label><textarea id="editStem" rows="7" maxlength="30000">'+esc(d.q[0])+'</textarea>'
     + optionsEditorBlock(d.q)
     + '<label for="editExplanation">Explanation</label><textarea id="editExplanation" rows="5" maxlength="30000">'+esc(d.q[3]||'')+'</textarea>'
@@ -141,6 +154,7 @@ function drawQuestionEditor(){
 }
 function saveQuestionEdit(){
   const d=editDraft;if(!d)return;
+  syncEditorFields();
   const q=d.q;q[0]=q[0].trim();
   if(!(typeof richKind==='function' && richKind(q))) q[1]=q[1].map(s=>s.trim());
   q[3]=(q[3]||'').trim();
@@ -155,13 +169,16 @@ function saveQuestionEdit(){
   closeQuestionEditor(true);render();toast('Question correction saved');
 }
 
-let cloudUser = null, cloudStatus = 'signed-out', cloudConflict = null, cloudApplying = false, cloudSaveTimer = null;
+let cloudUser = null, cloudStatus = 'signed-out', cloudStatusDetail = '', cloudConflict = null, cloudApplying = false, cloudSaveTimer = null;
+let cloudInitialized=false, cloudDirty=false, cloudWritePending=null, cloudLoadPending=false, cloudLastLoad=0;
+let cloudRetryTimer=null, cloudLoadTimer=null, cloudRetryCount=0, cloudDeferred=null;
 const CLOUD_FP_PREFIX = 'pulse_mbbs_cloud_fp_v1:';
+const CLOUD_BASE_PREFIX = 'pulse_mbbs_cloud_base_v1:';
 let S = load();
 function load(){
   try{ const raw = localStorage.getItem(SKEY);
     if(raw){ const o = JSON.parse(raw);
-      return Object.assign({}, DEFAULT, o, {done:o.done||{}, wrong:o.wrong||{}, flags:o.flags||{}, srs:o.srs||{},
+      return Object.assign({}, DEFAULT, o, {done:o.done||{}, cardsDone:o.cardsDone||{}, wrong:o.wrong||{}, flags:o.flags||{}, srs:o.srs||{},
         log:o.log||{}, subStats:o.subStats||{}, tests:o.tests||[], notes:o.notes||{}, edits:cleanEdits(o.edits), unitStats:o.unitStats||{},
         time:o.time||{}, pace:o.pace||{n:0,ms:0},
         prefs:Object.assign({}, DEFAULT.prefs, o.prefs||{})}); }
@@ -175,7 +192,6 @@ function setCloudStatus(status, detail){
   cloudStatus=status; cloudStatusDetail=detail||'';
   if(sheetOpen) render();
 }
-let cloudStatusDetail='';
 function hasLocalProgress(o){
   if(!o || typeof o!=='object') return false;
   return (o.xp||0)>0 || (o.streak||0)>0 || !!o.active || !!o.activeCards || !!o.last || !!o.unlockAll
@@ -188,19 +204,64 @@ function localCloudFingerprint(json){
     ? String(window.PulseAndroid.progressFingerprint(json)) : ''; }catch(e){ return ''; }
 }
 function cloudFpKey(uid){ return CLOUD_FP_PREFIX + String(uid||''); }
+function cloudBaseKey(uid){ return CLOUD_BASE_PREFIX + String(uid||''); }
+function cloudRead(key){ try{ return localStorage.getItem(key)||''; }catch(e){ return ''; } }
+function cloudWrite(key,value){ try{ if(value) localStorage.setItem(key,String(value)); }catch(e){} }
+function stableCloudJson(value){
+  if(Array.isArray(value)) return '['+Array.from(value,stableCloudJson).join(',')+']';
+  if(value && typeof value==='object') return '{'+Object.keys(value).filter(k=>value[k]!==undefined).sort().map(k=>JSON.stringify(k)+':'+stableCloudJson(value[k])).join(',')+'}';
+  return JSON.stringify(value) || 'null';
+}
+function comparableCloudState(o){
+  const n=Object.assign({},DEFAULT,o,{cardsDone:o.cardsDone||{},prefs:Object.assign({},DEFAULT.prefs,o.prefs||{})});
+  if(n.active==null) delete n.active; if(n.activeCards==null) delete n.activeCards; if(n.resumeMode==null) delete n.resumeMode;
+  return n;
+}
+function sameCloudState(a,b){ return stableCloudJson(comparableCloudState(a))===stableCloudJson(comparableCloudState(b)); }
+function clearCloudRetry(){ clearTimeout(cloudRetryTimer); cloudRetryTimer=null; cloudRetryCount=0; }
+function scheduleCloudRetry(){
+  if(!cloudUser || cloudRetryTimer) return;
+  const delay=Math.min(60000,5000*Math.pow(2,cloudRetryCount++));
+  cloudRetryTimer=setTimeout(()=>{ cloudRetryTimer=null; if(cloudUser) requestCloudLoad(true); },delay);
+}
+function requestCloudLoad(force){
+  if(!nativeCloudAvailable() || !cloudUser) return;
+  const now=Date.now();
+  if(!force && ((cloudLoadPending && now-cloudLastLoad<12000) || (cloudLastLoad && now-cloudLastLoad<2500))) return;
+  clearTimeout(cloudLoadTimer); cloudLoadPending=true; cloudLastLoad=now;
+  if(!cloudConflict && (!cloudInitialized || (force && cloudStatus!=='error' && cloudStatus!=='waiting'))) setCloudStatus('loading',cloudInitialized?'Checking your Google-account backup…':'Loading your private progress…');
+  const uid=cloudUser.uid;
+  cloudLoadTimer=setTimeout(()=>{
+    if(cloudUser && cloudUser.uid===uid && cloudLoadPending) window.PulseNativeCloudError('network',uid);
+  },15000);
+  try{ window.PulseAndroid.loadCloudProgress(); }
+  catch(e){ window.PulseNativeCloudError('network',uid); }
+}
 function uploadCloudState(force){
-  if(!nativeCloudAvailable() || !cloudUser || cloudApplying) return;
+  if(!nativeCloudAvailable() || !cloudUser || cloudApplying || (cloudConflict && !force) || (cloudDeferred && !force)) return;
+  if(!cloudInitialized && !force){ requestCloudLoad(true); return; }
   const json=JSON.stringify(S), fp=localCloudFingerprint(json);
   if(!fp){ setCloudStatus('error','Could not prepare a sync fingerprint.'); return; }
-  const expected=force ? '' : (localStorage.getItem(cloudFpKey(cloudUser.uid))||'');
-  setCloudStatus('syncing', 'Saving this device to your Google account…');
+  const now=Date.now();
+  if(cloudWritePending && now-cloudWritePending.ts<15000) return;
+  const expected=force ? '' : cloudRead(cloudFpKey(cloudUser.uid));
+  cloudWritePending={fp:fp,ts:now}; cloudDirty=true;
+  setCloudStatus('syncing','Saving this device to your Google account…');
   try{ window.PulseAndroid.saveCloudProgress(json,fp,expected,!!force); }
-  catch(e){ setCloudStatus('error','Could not start cloud sync. Your on-device progress is safe.'); }
+  catch(e){ cloudWritePending=null; window.PulseNativeCloudError('network',cloudUser.uid); }
 }
 function queueCloudSave(){
-  if(!nativeCloudAvailable() || !cloudUser || cloudConflict || cloudApplying) return;
+  if(!nativeCloudAvailable() || !cloudUser || cloudApplying) return;
+  cloudDirty=true;
+  if(cloudDeferred){ cloudDeferred=null; requestCloudLoad(true); return; }
+  if(cloudConflict || !cloudInitialized) return;
   clearTimeout(cloudSaveTimer);
   cloudSaveTimer=setTimeout(()=>uploadCloudState(false),1300);
+}
+function flushCloudSave(){
+  if(!cloudUser || !cloudDirty || cloudConflict || cloudDeferred || cloudApplying) return;
+  clearTimeout(cloudSaveTimer);
+  if(!cloudInitialized) requestCloudLoad(true); else uploadCloudState(false);
 }
 function parseCloudProgress(json){
   const state=JSON.parse(json);
@@ -215,50 +276,83 @@ function cloudFingerprintMatches(json, fingerprint){
   const actual=localCloudFingerprint(json);
   return !!actual && actual===fingerprint;
 }
-function applyCloudProgress(json, fingerprint){
-  if(!cloudUser) return;
+function sameActiveSession(a,b){
+  if(!a || !b) return a===b;
+  if(a.startTs && b.startTs) return a.startTs===b.startTs && a.s===b.s && a.mode===b.mode;
+  return a.s===b.s && a.i===b.i && a.iUnit===b.iUnit && a.mode===b.mode
+    && JSON.stringify(a.items)===JSON.stringify(b.items);
+}
+function activeCloudDiffers(remote){
+  if(cur().v==='quiz' && run && !run.done){
+    const a=remote.active;
+    return !sameActiveSession(run,a) || run.idx!==a.idx || run.answered!==a.answered || JSON.stringify(run.log)!==JSON.stringify(a.log);
+  }
+  if(cur().v==='cards' && cardRun && !cardRun.done){
+    const a=remote.activeCards;
+    return !sameActiveSession(cardRun,a) || cardRun.i!==a.i || !!cardRun.flip!==!!a.flip || JSON.stringify(cardRun.grades)!==JSON.stringify(a.grades);
+  }
+  return false;
+}
+function applyCloudProgress(json, fingerprint, explicit, preserve){
+  if(!cloudUser) return false;
+  let remote;
   try{
-    parseCloudProgress(json);
+    remote=parseCloudProgress(json);
     if(!cloudFingerprintMatches(json,fingerprint)) throw new Error('fingerprint');
-  }catch(e){ setCloudStatus('error','Cloud backup could not be verified. Your on-device progress is safe; no cloud data was applied.'); return; }
-  const keepSheet=sheetOpen;
-  cloudConflict=null; cloudApplying=true;
-  try{ importProgressJson(json); }
-  finally{ cloudApplying=false; sheetOpen=keepSheet; }
-  if(fingerprint){ try{ localStorage.setItem(cloudFpKey(cloudUser.uid),fingerprint); }catch(e){} }
+  }catch(e){ setCloudStatus('error','Cloud backup could not be verified. Your on-device progress is safe; no cloud data was applied.'); return false; }
+  if(!explicit && ((editDraft && editDraft.dirty) || activeCloudDiffers(remote))){
+    cloudDeferred={json:json,fingerprint:fingerprint};
+    setCloudStatus('waiting','Cloud progress is available. Finish or leave this session to apply it safely.'); return false;
+  }
+  cloudConflict=null; cloudDeferred=null; cloudApplying=true;
+  let applied=false;
+  try{ applied=importProgressJson(json,{cloud:true,keepView:!!preserve,quiet:true}); }
+  finally{ cloudApplying=false; }
+  if(!applied){ setCloudStatus('error','Cloud backup could not be applied. Your on-device progress is safe.'); return false; }
+  cloudWrite(cloudFpKey(cloudUser.uid),fingerprint);
+  cloudWrite(cloudBaseKey(cloudUser.uid),localCloudFingerprint(JSON.stringify(S)));
+  cloudDirty=false; cloudWritePending=null; clearCloudRetry();
   setCloudStatus('synced','This device matches your Google-account backup.');
+  return true;
 }
 function resolveCloudLoad(json, fingerprint){
   if(!cloudUser) return;
+  clearTimeout(cloudLoadTimer); cloudLoadPending=false;
+  const wasInitialized=cloudInitialized;
   if(!json && !fingerprint){
-    cloudConflict=null;
-    uploadCloudState(false);
-    return;
+    cloudInitialized=true; cloudConflict=null; cloudDeferred=null; clearCloudRetry(); uploadCloudState(false); return;
   }
+  let remote;
   try{
-    parseCloudProgress(json);
+    remote=parseCloudProgress(json);
     if(!cloudFingerprintMatches(json,fingerprint)) throw new Error('fingerprint');
   }catch(e){ setCloudStatus('error','Cloud backup could not be verified. Your on-device progress is safe; no cloud data was applied.'); return; }
+  cloudInitialized=true;
   const localJson=JSON.stringify(S), localFp=localCloudFingerprint(localJson);
   if(!localFp){ setCloudStatus('error','Could not compare progress. Your on-device progress is safe.'); return; }
-  const lastFp=localStorage.getItem(cloudFpKey(cloudUser.uid))||'';
-  if(!hasLocalProgress(S)) { applyCloudProgress(json,fingerprint); return; }
-  if(localFp===fingerprint){
-    localStorage.setItem(cloudFpKey(cloudUser.uid),fingerprint);
-    cloudConflict=null; setCloudStatus('synced','This device matches your Google-account backup.'); return;
+  const lastFp=cloudRead(cloudFpKey(cloudUser.uid)), baseFp=cloudRead(cloudBaseKey(cloudUser.uid))||lastFp;
+  if(localFp===fingerprint || sameCloudState(S,remote)){
+    cloudWrite(cloudFpKey(cloudUser.uid),fingerprint); cloudWrite(cloudBaseKey(cloudUser.uid),localFp);
+    cloudConflict=null; cloudDeferred=null; cloudDirty=false; cloudWritePending=null; clearCloudRetry();
+    setCloudStatus('synced','This device matches your Google-account backup.'); return;
   }
-  if(lastFp && localFp===lastFp){ applyCloudProgress(json,fingerprint); return; }
-  if(lastFp && fingerprint===lastFp){ uploadCloudState(false); return; }
-  cloudConflict={json:json,fingerprint:fingerprint};
+  if(!hasLocalProgress(S)) { applyCloudProgress(json,fingerprint,false,wasInitialized && cur().v!=='home'); return; }
+  if(baseFp && localFp===baseFp){ applyCloudProgress(json,fingerprint,false,wasInitialized && cur().v!=='home'); return; }
+  if(lastFp && fingerprint===lastFp){ cloudConflict=null; cloudDeferred=null; uploadCloudState(false); return; }
+  cloudConflict={json:json,fingerprint:fingerprint}; cloudDeferred=null; cloudWritePending=null;
   setCloudStatus('conflict','Both this device and your cloud account have different progress. Choose which copy to keep.');
+}
+function resumeDeferredCloud(){
+  if(!cloudDeferred || editDraft || (cur().v==='quiz' && run && !run.done) || (cur().v==='cards' && cardRun && !cardRun.done)) return;
+  const d=cloudDeferred; cloudDeferred=null; applyCloudProgress(d.json,d.fingerprint,false,cur().v!=='home');
 }
 function cloudAccountMarkup(){
   if(!nativeCloudAvailable()) return '';
   const statusText=cloudStatusDetail || ({'signed-out':'Not signed in. Your progress stays on this device.',
     checking:'Checking Google account…', loading:'Loading your private progress…', syncing:'Syncing…', synced:'Progress is synced.',
-    conflict:'Choose which progress copy to keep.', error:'Sync could not complete. Your on-device progress is safe.'}[cloudStatus]||'');
+    waiting:'Cloud progress is waiting for this session to finish.', conflict:'Choose which progress copy to keep.', error:'Sync could not complete. Your on-device progress is safe.'}[cloudStatus]||'');
   let html='<div class="lbl">Account & sync</div><div class="note cloud-note">'
-    + 'Optional cloud sync for your Android devices. Your questions and local progress still work offline; sync needs internet. Only this signed-in Google account can access its Firebase record.'
+    + 'Optional cloud sync for your Android devices. Changes sync automatically and are checked when you return or reconnect. Your questions and local progress still work offline; only this signed-in Google account can access its Firebase record.'
     + '</div>';
   if(!cloudUser){
     if(cloudStatus!=='signed-out') html+='<div class="note cloud-status" role="status">'+esc(statusText)+'</div>';
@@ -516,7 +610,39 @@ function findUnitByAbs(s, idx){
     if(idx < u[5]) hi=mid-1; else if(idx >= u[5]+u[6]) lo=mid+1; else return mid; }
   return -1;
 }
-function nextUnitIdx(s){ const u=s.d.u; for(let i=0;i<u.length;i++) if(!S.done[uArr(s,u[i])]) return i; return -1; }
+function unitComplete(s,i,mode){
+  const u=s.d.u[i]; if(!u) return false;
+  const k=uArr(s,u);
+  return !!(S.done[k] || (mode==='cards' && (S.cardsDone||{})[k]));
+}
+function nextUnitIdx(s, after, chapter, mode){
+  const u=s.d.u, start=Number.isInteger(after)?after+1:0;
+  for(let i=start;i<u.length;i++) if((chapter==null || u[i][0]===chapter) && !unitComplete(s,i,mode)) return i;
+  return -1;
+}
+function continueUnit(s){
+  if(!s) return -1;
+  const last=S.last && S.last.s===s.id ? S.last : null;
+  if(last && Number.isInteger(last.i) && s.d.u[last.i]){
+    if(!unitComplete(s,last.i,last.mode)) return last.i;
+    const next=nextUnitIdx(s,last.i,null,last.mode);
+    if(next>=0) return next;
+  }
+  return nextUnitIdx(s,null,null,last?last.mode:null);
+}
+function chapterCurrent(s,c){
+  const list=s.d.u.map((u,i)=>({u,i})).filter(x=>x.u[0]===c);
+  const last=S.last && S.last.s===s.id ? S.last : null;
+  if(last && Number.isInteger(last.i) && s.d.u[last.i] && s.d.u[last.i][0]===c){
+    if(!unitComplete(s,last.i,last.mode) && unlocked(s,last.i)) return last.i;
+    if(unitComplete(s,last.i,last.mode)){
+      const next=nextUnitIdx(s,last.i,c,last.mode);
+      if(next>=0 && unlocked(s,next)) return next;
+    }
+  }
+  const first=list.find(x=>!unitComplete(s,x.i) && unlocked(s,x.i));
+  return first ? first.i : -1;
+}
 function unlocked(s,i){ if(S.unlockAll) return true; if(i===0) return true; return !!(S.done[uArr(s,s.d.u[i-1])] || (S.cardsDone||{})[uArr(s,s.d.u[i-1])]); }
 function touchStreak(){
   const d = new Date().toDateString();
@@ -534,9 +660,10 @@ const tabsEl = document.getElementById('tabs');
 let nav = [{v:'home'}], tab = 'subjects', run = null, sheetOpen = false, cardRun = null, noteOpen = false;
 const cur = () => nav[nav.length-1];
 function go(view, replace){ if(replace) nav[nav.length-1] = view; else nav.push(view); render(); }
-function back(){ if(editDraft){closeQuestionEditor(false);return;} if(nav.length>1){ nav.pop(); render(); } }
+function back(){ if(editDraft){closeQuestionEditor(false);return;} if(nav.length>1){ nav.pop(); render(); if(cloudDeferred) setTimeout(resumeDeferredCloud,0); } }
 function setTab(t){
   tab = t; sheetOpen = false; noteOpen = false;
+  if(cloudDeferred) setTimeout(resumeDeferredCloud,0);
   nav = [{v: t==='subjects' ? 'home' : t==='review' ? 'review' : t==='test' ? 'test' : 'search'}];
   render();
 }
@@ -571,6 +698,7 @@ function headerBar(title){
 }
 function render(){
   const v = cur();
+  const openReviews=[...document.querySelectorAll('.rev.open [data-rev]')].map(el=>el.dataset.rev);
   const sv = viewSubjectId(v) ? subjectById(viewSubjectId(v)) : null;
   if (v.v==='home' || v.v==='review' || v.v==='test' || v.v==='search' && nav.length===1) elTop.innerHTML = headerBrand();
   else elTop.innerHTML = headerBar(
@@ -600,6 +728,7 @@ function render(){
     : v.v==='search'   ? viewSearch(v.q)
     : viewHome();
   app.innerHTML = html + (sheetOpen ? settingsSheet() : '');
+  if(v.v==='results') openReviews.forEach(i=>{ const el=app.querySelector('[data-rev="'+i+'"]'); if(el) el.closest('.rev').classList.add('open'); });
 
   // tab bar
   const hide = v.v==='quiz' || v.v==='cards' || v.v==='cardsdone';
@@ -622,25 +751,28 @@ function render(){
 function viewHome(){
   const done = Object.keys(S.done).length;
   let cont = '';
-  if (S.active && S.active.items && S.active.items.length){
-    const run = S.active;
+  const quiz = S.active && S.active.items && S.active.items.length && !S.active.done ? S.active : null;
+  const cards = S.activeCards && S.activeCards.items && S.activeCards.items.length && !S.activeCards.done ? S.activeCards : null;
+  const primary = S.resumeMode==='cards' ? (cards?'cards':(quiz?'quiz':null)) : (quiz?'quiz':(cards?'cards':null));
+  if (primary==='quiz'){
+    const run = quiz;
     const rs = run.s!=null ? subjectById(run.s) : null;
     cont = '<button class="subcard" data-resume-quiz="1" style="border-color:#E8DCC6;background:#FFFDF7">'
       + '<span class="ico" style="background:'+(rs?icobg(rs):'var(--accA1)')+'">'+(rs?rs.em:'\u25b6')+'</span>'
       + '<span class="tt"><b>'+esc(run.title||'Resume quiz')+'</b><span>Continue \u00b7 question '+(run.idx+1)+' of '+run.items.length+(run.answered?' \u00b7 '+run.correct+' correct':'')+'</span></span>'
       + '<span class="rt"><svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M9 5l7 7-7 7"/></svg></span></button>';
-  } else if (S.activeCards && S.activeCards.items && S.activeCards.items.length){
-    const cardRun = S.activeCards;
+  } else if (primary==='cards'){
+    const cardRun = cards;
     const rs = cardRun.s!=null ? subjectById(cardRun.s) : null;
     cont = '<button class="subcard" data-resume-cards="1" style="border-color:#E8DCC6;background:#FFFDF7">'
       + '<span class="ico" style="background:'+(rs?icobg(rs):'var(--accA1)')+'">'+(rs?rs.em:'\u25b6')+'</span>'
       + '<span class="tt"><b>'+esc(cardRun.title||'Resume flashcards')+'</b><span>Continue \u00b7 card '+(cardRun.i+1)+' of '+cardRun.items.length+'</span></span>'
       + '<span class="rt"><svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M9 5l7 7-7 7"/></svg></span></button>';
   } else if (S.last && subjectById(S.last.s)){
-    const s = subjectById(S.last.s), u = s.d.u[S.last.i];
+    const s = subjectById(S.last.s), i = continueUnit(s), u = i>=0 ? s.d.u[i] : null;
     if (u) cont = '<button class="subcard" data-continue="1" style="border-color:#E8DCC6;background:#FFFDF7">'
       + '<span class="ico" style="background:'+icobg(s)+'">'+s.em+'</span>'
-      + '<span class="tt"><b>'+esc(u[2])+'</b><span>Continue · '+esc(s.name)+' · '+u[6]+' questions left</span></span>'
+      + '<span class="tt"><b>'+esc(u[2])+'</b><span>Continue · '+esc(s.name)+' · '+u[6]+' questions</span></span>'
       + '<span class="rt"><svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M9 5l7 7-7 7"/></svg></span></button>';
   }
   const dueN = dueKeys().length;
@@ -668,7 +800,7 @@ function viewHome(){
         + '<b>'+esc(qs ? qs.name : 'PULSE')+'</b><span>'+esc(qotdExcerpt(qtext, 58))+'</span></button>'
     + '</div>'
     + (cont ? cont : '')
-    + (S.active && S.activeCards ? '<button class="btn ghost full" data-resume-cards="1">Resume flashcards</button>' : '')
+    + (quiz && cards ? '<button class="btn ghost full" data-resume-'+(primary==='cards'?'quiz':'cards')+'="1">Resume '+(primary==='cards'?'quiz':'flashcards')+'</button>' : '')
     + dueCard
     + '<div class="sechead"><i></i><h2>Subjects</h2><em>'+num(totUnits())+' units · '+num(totQs())+' Q</em></div>'
     + '<div class="list">' + (function(){
@@ -732,7 +864,10 @@ function viewChapters(s){
   s.d.c.forEach((c,i)=>{ const next = s.d.c[i+1] ? s.d.c[i+1][0] : null; });
   // questions per chapter
   s.d.u.forEach(u=>{ qsPer[u[0]] += u[6]; });
-  const curI = nextUnitIdx(s);
+  const curI = continueUnit(s);
+  const activeQuiz=S.active && S.active.s===s.id && S.active.mode==='unit' && S.active.items && S.active.items.length;
+  const activeCards=S.activeCards && S.activeCards.s===s.id && S.activeCards.items && S.activeCards.items.length;
+  const active=S.resumeMode==='cards' ? (activeCards ? 'cards' : (activeQuiz?'quiz':null)) : (activeQuiz?'quiz':(activeCards?'cards':null));
   return '<div class="view">'
     + '<div class="subcard" style="margin-top:14px;cursor:default;box-shadow:none;background:var(--card2)">'
       + '<span class="ico" style="background:'+icobg(s)+'">'+s.em+'</span>'
@@ -740,7 +875,8 @@ function viewChapters(s){
       + '<span class="rt">'+(tot&&dn?ring(100*dn/tot, s.acc, 44):'')+'</span>'
     + '</div>'
     + '<div class="btns">'
-      + (curI>=0 ? '<button class="btn primary full" data-resume="1">Continue · '+esc(s.d.u[curI][2])+'</button>'
+      + (active ? '<button class="btn primary full" data-resume-'+active+'="1">Continue · '+esc((active==='quiz'?S.active:S.activeCards).title)+' · '+(active==='quiz'?'question '+(S.active.idx+1)+' of '+S.active.items.length:'card '+(S.activeCards.i+1)+' of '+S.activeCards.items.length)+'</button>'
+                 : curI>=0 ? '<button class="btn primary full" data-resume="1">Continue · '+esc(s.d.u[curI][2])+'</button>'
                  : '<button class="btn green full" data-drill="'+s.id+'">Subject complete · drill 25 random</button>')
       + '<button class="btn ghost full" data-drill="'+s.id+'">Random drill · 25 questions</button>'
     + '</div>'
@@ -763,7 +899,7 @@ function viewChapter(s, c){
   s.d.u.forEach((u,i)=>{ if(u[0]===c) list.push({u,i}); });
   const dn = list.filter(x=>S.done[uArr(s,x.u)]).length;
   const qs = list.reduce((a,x)=>a+x.u[6],0);
-  const curI = nextUnitIdx(s);
+  const curI = chapterCurrent(s,c);
   const cells = list.map(({u,i},p)=>{
     const rec = S.done[uArr(s,u)];
     const lock = !unlocked(s,i);
@@ -905,7 +1041,7 @@ function resultsNextIdx(){
     cur = (last.u!=null) ? last.u : findUnitByAbs(s,last.q);
   }
   if(cur<0) return nextUnitIdx(s);
-  return (cur+1 < s.d.u.length) ? cur+1 : -1;
+  return nextUnitIdx(s,cur);
 }
 function persistRun(){
   try{ if(run && !run.done) S.resumeMode='quiz'; if(run && !run.done) S.active = JSON.parse(JSON.stringify(run)); else delete S.active; save(); }catch(e){}
@@ -929,7 +1065,7 @@ function getOptOrder(it, q){
   const identity = []; for(let i=0;i<n;i++) identity.push(i);
   if(!it) return identity;
   const ok = Array.isArray(it.order) && it.order.length===n && it.order.slice().sort((a,b)=>a-b).join(',')===identity.join(',');
-  if(!ok){ it.order = shuffleEnabled() && !orderSensitive(q) ? shuffleArr(identity) : identity; try{ persistRun(); }catch(e){} }
+  if(!ok){ it.order = shuffleEnabled() && !orderSensitive(q) ? shuffleArr(identity) : identity; if(run && run.items.indexOf(it)>=0) try{ persistRun(); }catch(e){} }
   return it.order;
 }
 function getMatchOrder(q){
@@ -944,13 +1080,18 @@ function getMatchOrder(q){
 }
 function restoreActive(){
   const a = S && S.active;
-  if(!a || typeof a!=='object' || !Array.isArray(a.items)) return false;
+  if(!a || typeof a!=='object' || !Array.isArray(a.items) || a.done) { if(a && a.done){ delete S.active; save(); } return false; }
+  const savedSubject=a.s && subjectById(a.s), savedUnit=savedSubject && a.mode==='unit' && Number.isInteger(a.i) ? savedSubject.d.u[a.i] : null;
+  if(savedUnit && a.startTs && S.done[uArr(savedSubject,savedUnit)] && S.done[uArr(savedSubject,savedUnit)].ts>a.startTs){ delete S.active; save(); return false; }
   a.items = a.items.filter(it=>it && typeof it.s==='string' && Number.isInteger(it.q) && subjectById(it.s) && subjectById(it.s).d.q[it.q]);
   if(!a.items.length){ delete S.active; save(); return false; }
   if(!(a.idx>=0) || a.idx>=a.items.length) a.idx=0;
   if(!Array.isArray(a.log)) a.log=[];
-  a.done=false; a.draft=''; a.match=null; a.msel=null;
+  a.done=false; if(typeof a.draft!=='string') a.draft='';
+  if(!Array.isArray(a.match)) a.match=null; if(!Number.isInteger(a.msel)) a.msel=null;
   run=a; noteOpen=false; sheetOpen=false; cardRun=null;
+  if(a.mode==='unit' && savedUnit) S.last={s:a.s,i:a.i,mode:'quiz'};
+  if(S.resumeMode!=='quiz'){ S.resumeMode='quiz'; save(); }
   nav=[{v:'home'},{v:'quiz'}]; tab='subjects';
   if(run.mode==='test' && run.timerEnd && Date.now()>run.timerEnd) collectResults();
   return true;
@@ -960,15 +1101,29 @@ function runUnitKey(it){
   const i = (it.u!=null) ? it.u : findUnitByAbs(s, it.q);
   return i>=0 ? uArr(s, s.d.u[i]) : null;
 }
-const itemQ = it => {
-  if(run){const i=run.items.indexOf(it);if(i>=0 && run.log[i] && run.log[i].question) return run.log[i].question;}
-  return effectiveQ(it.s,it.q);
-};
+const itemQ = it => effectiveQ(it.s,it.q);
+function attemptQuestion(it, answered){
+  if(answered && answered.question) return answered.question;
+  return itemQ(it);
+}
+function attemptChanged(it,answered){
+  return !!(answered && answered.question && JSON.stringify(answered.question)!==JSON.stringify(itemQ(it)));
+}
+function chosenInCurrent(answered,q){
+  if(!answered || !Number.isInteger(answered.chosen) || answered.chosen<0) return -1;
+  const old=answered.question && Array.isArray(answered.question[1]) ? answered.question[1] : null;
+  if(!old || !Array.isArray(q[1])) return answered.chosen<q[1].length ? answered.chosen : -1;
+  const text=old[answered.chosen];
+  if(q[1][answered.chosen]===text) return answered.chosen;
+  const found=q[1].indexOf(text);
+  if(found>=0) return found;
+  return old.length===q[1].length && answered.chosen<q[1].length ? answered.chosen : -1;
+}
 function startUnit(s, i, shuffle){
   const u = s.d.u[i], items = [];
   for(let k=0;k<u[6];k++) items.push({s:s.id, q:u[5]+k, u:i});
   if (shuffle) items.sort(()=>Math.random()-0.5);
-  S.last = {s:s.id, i:i}; save();
+  S.last = {s:s.id, i:i, mode:'quiz'}; save();
   buildRun(items, u[2], {s:s.id, i:i, mode:'unit'});
   go({v:'quiz'});
 }
@@ -1018,7 +1173,7 @@ function viewQuiz(){
     + '<div class="qmeta"><span>Question '+(run.idx+1)+' of '+run.items.length+'</span><span>'+(test ? run.answered+' answered' : run.correct+' correct \u00b7 +'+run.xp+' XP')+'</span></div>'
     + '<div class="qcard">'
       + editButton(it)
-      + (answered && S.edits[key] ? '<p class="editor-help">This attempt keeps the question as answered. Your correction applies on the next attempt.</p>' : '')
+      + (attemptChanged(it,answered) ? '<p class="editor-help">Showing the current question. Your previous answer and score are unchanged.'+(answered && !answered.skipped && chosenInCurrent(answered,q)<0 && !isRichQ(q)?' Previous answer: '+esc(chosenAnswerText(attemptQuestion(it,answered),answered.chosen)||'—'):'')+'</p>' : '')
       + questionHtml(q)
       + '<div class="opts" id="opts">'+optionsHtml(q,answered,revealed,test)+'</div>'
       + (noteOpen ? '<textarea class="noteedit" id="noteTa" placeholder="Your note on this question \u2014 appears in Review and in your backup">'+esc(note||'')+'</textarea>'
@@ -1050,9 +1205,10 @@ function optionHtml(o, displayPos, origIdx, q, answered, test){
   let cls='', dis='';
   if (answered){
     dis=' disabled';
-    if (test && run && !run.revealed){ cls = (origIdx===answered.chosen) ? ' chosen' : ' dim'; }
+    const chosen=chosenInCurrent(answered,q);
+    if (test && run && !run.revealed){ cls = (origIdx===chosen) ? ' chosen' : ' dim'; }
     else if (origIdx===q[2]) cls=' right';
-    else if (origIdx===answered.chosen) cls=' wrong';
+    else if (origIdx===chosen) cls=' wrong';
     else cls=' dim';
   }
   return '<button class="opt'+cls+'" data-opt="'+origIdx+'"'+dis+'>'
@@ -1223,7 +1379,7 @@ function skipQ(){
   if (run.mode==='test') nextQ(); else render();
 }
 function collectResults(){
-  if(!run) return;
+  if(!run || run.done) return;
   clearInterval(timerInt);
   applyPending();
   run.done = true;
@@ -1245,9 +1401,10 @@ function collectResults(){
     S.done[key] = (prev && prev.r > rec.r) ? prev : rec;
     run.bonus = 15 + (run.correct===run.items.length ? 25 : 0);
     run.xp += run.bonus;
-    S.last = {s:run.s, i:run.i};
+    S.last = {s:run.s, i:run.i, mode:'quiz'};
   }
   delete S.active;
+  if(S.resumeMode==='quiz' && S.activeCards) S.resumeMode='cards';
   S.xp = (S.xp||0) + run.xp;
   touchStreak(); save();
   go({v:'results'});
@@ -1327,7 +1484,8 @@ function viewResults(){
           }).join('')+'</div>' : '')
     + '<div class="sechead"><i></i><h2>Review</h2><em>'+run.items.length+' questions</em></div>'
     + '<div class="list">' + run.items.map((it,k)=>{
-        const q = itemQ(it), lg = run.log[k]||{}, ok = !!lg.ok, sub = subjectById(it.s);
+        const lg = run.log[k]||{}, ok = !!lg.ok, sub = subjectById(it.s);
+        const q = itemQ(it), historical = attemptQuestion(it,lg);
         const uu = it.u!=null ? sub.d.u[it.u] : null;
         return '<div class="rev '+(ok?'ok':'no')+'"><button data-rev="'+k+'">'
           + '<span class="m">'+(ok?'✓':'✗')+'</span>'
@@ -1335,7 +1493,9 @@ function viewResults(){
           + '<span style="display:block;font-family:var(--mono);font-size:10px;color:var(--dim);margin-top:5px">'+esc(sub.name)+(uu?' · '+esc(uu[1]):'')+'</span></span>'
           + '<span style="color:var(--dim)">▾</span></button>'
           + '<div class="body">'
-            + '<div>Your answer: '+(lg.skipped?'<span style="color:var(--mut)">skipped</span>':'<em>'+esc(chosenAnswerText(q, lg.chosen)||'\u2014')+'</em>')+'</div>'
+            + editButton(it)
+            + (attemptChanged(it,lg)?'<div class="editor-help">Showing the current question. The recorded answer and score are unchanged.</div>':'')
+            + '<div>Your answer: '+(lg.skipped?'<span style="color:var(--mut)">skipped</span>':'<em>'+esc(chosenAnswerText(historical, lg.chosen)||'\u2014')+'</em>')+'</div>'
             + (ok?'':'<div>Correct: <em>'+esc(correctAnswerText(q))+'</em></div>')
             + '<div class="ex">'+(q[3]?rich(q[3]):'—')+'</div>'
           + '</div></div>';
@@ -1506,7 +1666,8 @@ function startCards(keys, title, shuffle, opts){
     const first = items[0];
     if(first.u!=null && items.every(it=>it.s===first.s && it.u===first.u)){ cs = first.s; ci = first.u; }
   }
-  cardRun = {items:items, i:0, flip:false, title:title||'Flashcards', s:cs, iUnit:ci, done:false, grades:{}, rated:{again:0,hard:0,good:0,easy:0}};
+  cardRun = {items:items, i:0, flip:false, title:title||'Flashcards', s:cs, iUnit:ci, done:false, grades:{}, rated:{again:0,hard:0,good:0,easy:0}, startTs:Date.now()};
+  if(cs && ci!=null) S.last={s:cs,i:ci,mode:'cards'};
   persistCards();
   go({v:'cards'});
 }
@@ -1515,12 +1676,16 @@ function persistCards(){
 }
 function restoreCards(){
   const a = S && S.activeCards;
-  if(!a || typeof a!=='object' || !Array.isArray(a.items)) return false;
+  if(!a || typeof a!=='object' || !Array.isArray(a.items) || a.done) { if(a && a.done){ delete S.activeCards; save(); } return false; }
+  const savedSubject=a.s && subjectById(a.s), savedUnit=savedSubject && Number.isInteger(a.iUnit) ? savedSubject.d.u[a.iUnit] : null;
+  if(savedUnit && a.startTs && (S.cardsDone||{})[uArr(savedSubject,savedUnit)] && S.cardsDone[uArr(savedSubject,savedUnit)].ts>a.startTs){ delete S.activeCards; save(); return false; }
   a.items = a.items.filter(it=>it && typeof it.s==='string' && Number.isInteger(it.q) && subjectById(it.s) && subjectById(it.s).d.q[it.q]);
   if(!a.items.length){ delete S.activeCards; save(); return false; }
   if(!(a.i>=0) || a.i>=a.items.length) a.i=0;
-  a.flip=false; a.done=false; if(!a.rated) a.rated={again:0,hard:0,good:0,easy:0};
+  a.flip=!!a.flip; a.done=false; if(!a.rated) a.rated={again:0,hard:0,good:0,easy:0};
   cardRun=a; sheetOpen=false; run=null;
+  if(savedUnit) S.last={s:a.s,i:a.iUnit,mode:'cards'};
+  if(S.resumeMode!=='cards'){ S.resumeMode='cards'; save(); }
   nav=[{v:'home'},{v:'cards'}]; tab='subjects';
   return true;
 }
@@ -1533,7 +1698,7 @@ function cardsNextIdx(){
     cur = (last.u!=null) ? last.u : findUnitByAbs(s,last.q);
   }
   if(cur<0) return nextUnitIdx(s);
-  return (cur+1 < s.d.u.length) ? cur+1 : -1;
+  return nextUnitIdx(s,cur,null,'cards');
 }
 function cardAdvance(){
   if (!cardRun) return;
@@ -1545,9 +1710,10 @@ function cardAdvance(){
       const u=cs.d.u[ui];
       if(cardRun.items.length===u[6] && cardRun.items.every(it=>it.s===cs.id && it.q>=u[5] && it.q<u[5]+u[6])){
         S.cardsDone=S.cardsDone||{}; S.cardsDone[uArr(cs,u)]={ts:Date.now()};
+        S.last={s:cs.id,i:ui,mode:'cards'};
       }
     }
-    try{ delete S.activeCards; save(); }catch(e){}
+    try{ delete S.activeCards; if(S.resumeMode==='cards' && S.active) S.resumeMode='quiz'; save(); }catch(e){}
     toast('Deck complete \u00b7 '+cardRun.items.length+' cards');
     go({v:'cardsdone', s:cardRun.s, i:cardRun.iUnit}, true);
     return;
@@ -1791,23 +1957,36 @@ function exportProgress(){
     toast('Backup downloaded');
   }catch(e){ toast('Download not supported here'); }
 }
-function importProgressJson(json){
-    if(editDraft)closeQuestionEditor(true);
+function importProgressJson(json,opts){
+    opts=opts||{};
+    const oldNav=nav.slice(), oldTab=tab, oldSheet=sheetOpen, oldRun=run, oldCards=cardRun;
+    if(editDraft && !opts.cloud) closeQuestionEditor(true);
     try{
       const o = JSON.parse(json);
       if (!o || typeof o !== 'object' || !o.done || typeof o.done!=='object' || Array.isArray(o.done)
           || !o.wrong || typeof o.wrong!=='object' || Array.isArray(o.wrong)
           || !o.srs || typeof o.srs!=='object' || Array.isArray(o.srs)
           || typeof o.xp!=='number') throw new Error('bad');
-      S = Object.assign({}, DEFAULT, o, {done:o.done||{}, wrong:o.wrong||{}, flags:o.flags||{}, srs:o.srs||{},
+      S = Object.assign({}, DEFAULT, o, {done:o.done||{}, cardsDone:o.cardsDone||{}, wrong:o.wrong||{}, flags:o.flags||{}, srs:o.srs||{},
         log:o.log||{}, subStats:o.subStats||{}, tests:o.tests||[], notes:o.notes||{}, edits:cleanEdits(o.edits), unitStats:o.unitStats||{},
         time:o.time||{}, pace:o.pace||{n:0,ms:0},
         prefs:Object.assign({}, DEFAULT.prefs, o.prefs||{})});
-      run=null; cardRun=null; save(); applyPrefs(); sheetOpen = false; tab='subjects';
-      if(!restoreActive() && !restoreCards()) nav=[{v:'home'}];
-      render();
-      toast('Progress restored');
-    }catch(e){ toast('That file is not a PULSE backup'); }
+      if(opts.cloud && opts.keepView){
+        if(cur().v==='quiz' && oldRun && S.active && sameActiveSession(oldRun,S.active)) run=S.active;
+        else if(cur().v==='cards' && oldCards && S.activeCards && sameActiveSession(oldCards,S.activeCards)) cardRun=S.activeCards;
+        else if(cur().v==='results' && oldRun) run=oldRun;
+        else if(cur().v==='cardsdone' && oldCards) cardRun=oldCards;
+        nav=oldNav; tab=oldTab; sheetOpen=oldSheet;
+      }else{
+        run=null; cardRun=null; sheetOpen=false; tab='subjects';
+        const preferred=S.resumeMode==='cards' ? (restoreCards() || restoreActive()) : (restoreActive() || restoreCards());
+        if(!preferred) nav=[{v:'home'}];
+        if(opts.cloud) sheetOpen=oldSheet;
+      }
+      save(); applyPrefs(); render();
+      if(!opts.quiet) toast('Progress restored');
+      return true;
+    }catch(e){ if(!opts.quiet) toast('That file is not a PULSE backup'); return false; }
 }
 function importProgressFile(file){
   const fr = new FileReader();
@@ -1816,7 +1995,7 @@ function importProgressFile(file){
   fr.readAsText(file);
 }
 // The Android package uses a system document picker, not a WebView file input.
-window.PulseNativeImport = importProgressJson;
+window.PulseNativeImport = json=>importProgressJson(json);
 window.PulseNativeBack = function(){
   if(editDraft){closeQuestionEditor(false);return true;}
   if(sheetOpen){ sheetOpen=false; render(); return true; }
@@ -1893,12 +2072,12 @@ document.addEventListener('click', e=>{
     if(nativeCloudAvailable()) window.PulseAndroid.signOutGoogle();
     return;
   }
-  if (t.closest('[data-cloud-sync]')){ uploadCloudState(false); return; }
+  if (t.closest('[data-cloud-sync]')){ requestCloudLoad(true); return; }
   if (t.closest('[data-cloud-use]')){
-    if(cloudConflict) applyCloudProgress(cloudConflict.json,cloudConflict.fingerprint);
+    if(cloudConflict) applyCloudProgress(cloudConflict.json,cloudConflict.fingerprint,true,false);
     return;
   }
-  if (t.closest('[data-cloud-keep]')){ uploadCloudState(true); return; }
+  if (t.closest('[data-cloud-keep]')){ cloudInitialized=true; cloudWritePending=null; uploadCloudState(true); return; }
   if (t.closest('[data-export]')){ exportProgress(); return; }
   if (t.closest('[data-import-file]')){
     if (window.PulseAndroid && window.PulseAndroid.pickProgressFile){ window.PulseAndroid.pickProgressFile(); }
@@ -1959,7 +2138,7 @@ document.addEventListener('click', e=>{
     save(); noteOpen = false; render(); toast('Note deleted'); return;
   }
   if (t.closest('#cardFlip') || t.closest('#fcard')){
-    if (cardRun && !cardRun.flip){ cardRun.flip = true; haptic(6); render(); }
+    if (cardRun && !cardRun.flip){ cardRun.flip = true; haptic(6); persistCards(); render(); }
     return;
   }
   const cr = t.closest('[data-card-rate]');
@@ -1998,7 +2177,7 @@ document.addEventListener('click', e=>{
   if (mslot && run && !run.log[run.idx]){
     const i = +mslot.dataset.mslot, q = itemQ(run.items[run.idx]), st = matchState(q);
     if (st[i]!=null){ st[i]=null; run.msel=i; } else { run.msel = (run.msel===i ? null : i); }
-    render(); return;
+    persistRun(); render(); return;
   }
   const mchip = t.closest('[data-mchip]');
   if (mchip && run && !run.log[run.idx]){
@@ -2008,7 +2187,7 @@ document.addEventListener('click', e=>{
     for (let k=0;k<st.length;k++) if (st[k]===j) st[k]=null;
     st[slot] = j;
     const nx = st.indexOf(null); run.msel = nx<0 ? null : nx;
-    render(); return;
+    persistRun(); render(); return;
   }
   const opt = t.closest('[data-opt]'); if (opt && run){ answer(+opt.dataset.opt); return; }
   const rat = t.closest('[data-rate]'); if (rat && run){ rate(rat.dataset.rate); return; }
@@ -2051,10 +2230,10 @@ document.addEventListener('click', e=>{
     startDrill(s,0,'flags',keys); return; }
   const dr = t.closest('[data-drill]'); if (dr){ startDrill(subjectById(dr.dataset.drill), 25, 'drill'); return; }
   const rs = t.closest('[data-resume]');
-  if (rs){ const s = subjectById(v.s), i = nextUnitIdx(s); if(i>=0) go({v:'guide', s:s.id, i:i}); return; }
+  if (rs){ const s = subjectById(v.s), i = continueUnit(s); if(i>=0) go({v:'guide', s:s.id, i:i}); return; }
   if (t.closest('[data-resume-quiz]')){ if(restoreActive()) render(); return; }
   if (t.closest('[data-resume-cards]')){ if(restoreCards()) render(); return; }
-  if (t.closest('[data-continue]') && S.last){ go({v:'guide', s:S.last.s, i:S.last.i}); return; }
+  if (t.closest('[data-continue]') && S.last){ const s=subjectById(S.last.s), i=continueUnit(s); if(i>=0) go({v:'guide', s:s.id, i:i}); return; }
   if (t.closest('[data-open-chapters]')){ go({v:'chapters', s:t.closest('[data-open-chapters]').dataset.openChapters}); return; }
   if (t.closest('[data-tab-home]')){ setTab('subjects'); return; }
   const un = t.closest('[data-unit]');
@@ -2098,7 +2277,7 @@ addEventListener('keydown', e=>{
   if (cur().v==='cards' && cardRun){
     if (e.key===' ' || e.key==='Enter'){
       e.preventDefault();
-      if (!cardRun.flip){ cardRun.flip=true; render(); } else cardAdvance();
+      if (!cardRun.flip){ cardRun.flip=true; persistCards(); render(); } else cardAdvance();
     } else if (e.key==='ArrowRight' && cardRun.flip){ e.preventDefault(); cardAdvance(); }
     else if (e.key==='ArrowLeft' && cardRun.i>0){ e.preventDefault(); cardRun.i--; cardRun.flip=false; persistCards(); render(); }
     return;
@@ -2125,7 +2304,7 @@ addEventListener('keydown', e=>{
 });
 let tmr=null;
 document.addEventListener('input', e=>{
-  if (e.target.id==='fillBox'){ if (run) run.draft = e.target.value; return; }
+  if (e.target.id==='fillBox'){ if (run){ run.draft = e.target.value; persistRun(); } return; }
   if (e.target.id!=='sq') return;
   const val = e.target.value;
   clearTimeout(tmr);
@@ -2145,18 +2324,19 @@ window.PulseNativeAuthChanged = function(userJson){
   let user=null;
   try{ user=typeof userJson==='string' ? JSON.parse(userJson||'null') : userJson; }catch(e){}
   if(!user || !user.uid){
-    clearTimeout(cloudSaveTimer); cloudUser=null; cloudConflict=null; cloudStatus='signed-out';
-    cloudStatusDetail='Not signed in. Your progress stays on this device.';
-    if(sheetOpen) render();
+    clearTimeout(cloudSaveTimer); clearTimeout(cloudLoadTimer); clearCloudRetry();
+    cloudUser=null; cloudConflict=null; cloudDeferred=null; cloudInitialized=false; cloudDirty=false; cloudWritePending=null; cloudLoadPending=false; cloudLastLoad=0;
+    setCloudStatus('signed-out','Not signed in. Your progress stays on this device.');
     return;
   }
   const changed=!cloudUser || cloudUser.uid!==user.uid;
-  cloudUser=user;
   if(changed){
-    cloudConflict=null; cloudStatus='loading'; cloudStatusDetail='Loading your private progress…';
-    if(sheetOpen) render();
-    if(nativeCloudAvailable()) window.PulseAndroid.loadCloudProgress();
-  }else if(sheetOpen) render();
+    clearTimeout(cloudSaveTimer); clearTimeout(cloudLoadTimer); clearCloudRetry();
+    cloudConflict=null; cloudDeferred=null; cloudInitialized=false; cloudDirty=false; cloudWritePending=null; cloudLoadPending=false; cloudLastLoad=0;
+  }
+  cloudUser=user;
+  if(changed || !cloudInitialized || cloudStatus==='error') requestCloudLoad(true);
+  else requestCloudLoad(false);
 };
 window.PulseNativeCloudLoaded = function(json,fingerprint,uid){
   if(!cloudUser || cloudUser.uid!==String(uid||'')) return;
@@ -2168,21 +2348,46 @@ window.PulseNativeCloudConflict = function(json,fingerprint,uid){
 };
 window.PulseNativeCloudSyncComplete = function(fingerprint,uid){
   if(!cloudUser || cloudUser.uid!==String(uid||'') || !fingerprint) return;
-  try{ localStorage.setItem(cloudFpKey(cloudUser.uid),String(fingerprint)); }catch(e){}
-  cloudConflict=null; setCloudStatus('synced','Progress is synced to your Google account.');
+  fingerprint=String(fingerprint); cloudWrite(cloudFpKey(cloudUser.uid),fingerprint);
+  cloudWrite(cloudBaseKey(cloudUser.uid),fingerprint); cloudWritePending=null; cloudInitialized=true;
+  const current=localCloudFingerprint(JSON.stringify(S));
+  if(current===fingerprint){
+    cloudConflict=null; cloudDirty=false; clearCloudRetry(); setCloudStatus('synced','Progress is synced to your Google account.');
+  }else if(!cloudConflict && cloudDirty){ queueCloudSave(); }
 };
 window.PulseNativeCloudError = function(code,uid){
   if(uid && (!cloudUser || cloudUser.uid!==String(uid))) return;
+  cloudLoadPending=false; cloudWritePending=null; clearTimeout(cloudLoadTimer);
+  const c=String(code||'').split('/').pop();
   const messages={
     'permission-denied':'Firestore rules blocked access. Your on-device progress is safe; set the owner-only rules first.',
     'too-large':'This backup is too large for one cloud record. Your on-device progress is safe; export a backup.',
-    'network':'No connection right now. Your on-device progress is safe; sync again when online.',
+    'network':'No connection right now. Your on-device progress is safe; sync will retry automatically when online.',
     'corrupt':'Cloud backup could not be verified. Your on-device progress is safe; no cloud data was applied.',
     'quota':'Firebase quota was reached. Your on-device progress is safe; try again after the quota resets.',
-    'auth':'Sign in again to sync this account.'
+    'auth':cloudUser?'Sign in again to sync this account.':'Google sign-in was not completed. Your progress is still on this device.'
   };
-  setCloudStatus('error',messages[String(code||'').split('/').pop()]||'Cloud sync failed. Your on-device progress is safe.');
+  setCloudStatus('error',messages[c]||'Cloud sync failed. Your on-device progress is safe.');
+  if(c==='network' && !cloudConflict) scheduleCloudRetry();
 };
+function persistCurrentSession(){
+  if(cur().v==='quiz' && run && !run.done) persistRun();
+  if(cur().v==='cards' && cardRun && !cardRun.done) persistCards();
+}
+window.PulseNativeAppPaused = function(){ persistCurrentSession(); flushCloudSave(); };
+window.PulseNativeAppResumed = function(){
+  if(cloudUser){ if(cloudStatus==='error') clearCloudRetry(); requestCloudLoad(true); resumeDeferredCloud(); }
+  if(!editDraft && (cur().v==='home' || cur().v==='review')) render();
+};
+addEventListener('online',()=>{ if(cloudUser){ clearCloudRetry(); requestCloudLoad(true); } });
+addEventListener('offline',()=>{ if(cloudUser && cloudStatus!=='conflict') setCloudStatus('error','You are offline. Your progress is safe; sync will retry automatically when online.'); });
+addEventListener('pagehide',()=>{ persistCurrentSession(); flushCloudSave(); });
+addEventListener('pageshow',e=>{ if(e.persisted && cloudUser) requestCloudLoad(true); });
+document.addEventListener('visibilitychange',()=>{
+  if(document.visibilityState==='hidden'){ persistCurrentSession(); flushCloudSave(); }
+  else if(cloudUser){ if(cloudStatus==='error') clearCloudRetry(); requestCloudLoad(cloudStatus==='error'); resumeDeferredCloud(); }
+});
+setInterval(()=>{ if(cloudUser && document.visibilityState!=='hidden' && !cloudConflict && !cloudDeferred) requestCloudLoad(false); },60000);
 
 applyPrefs();
 const __resumed = S.resumeMode==='cards' ? (restoreCards() || restoreActive()) : (restoreActive() || restoreCards());
@@ -2192,5 +2397,8 @@ window.__pulse = { get run(){return run;}, get cardRun(){return cardRun;}, ACCEN
   orderSensitive, get tab(){return tab;}, setTab };
 
 render();
+if(nativeCloudAvailable() && typeof window.PulseAndroid.getAuthStateJson==='function'){
+  try{ window.PulseNativeAuthChanged(window.PulseAndroid.getAuthStateJson()); }catch(e){}
+}
 if(__resumed) toast(run && !run.done ? 'Quiz resumed where you left off' : 'Flashcards resumed where you left off');
 setTimeout(()=>{ const b=document.getElementById('boot'); if(b){ b.classList.add('gone'); setTimeout(()=>b.remove(),350); } }, 140);

@@ -31,8 +31,19 @@ function openQuestionEditor(key){
   drawQuestionEditor();
 }
 function closeQuestionEditor(force){
-  if(!force && editDraft && editDraft.dirty && !confirm('Discard your unsaved question changes?')) return;
+  if(!force && editDraft && editDraft.dirty && !confirm('Discard your unsaved question changes?')) return false;
   editDraft=null; document.getElementById('questionEditor')?.remove(); document.body.style.overflow='';
+  if(typeof cloudDeferred!=='undefined' && cloudDeferred) setTimeout(resumeDeferredCloud,0);
+  return true;
+}
+function syncEditorFields(){
+  if(!editDraft) return;
+  const d=editDraft, stem=document.getElementById('editStem'), exp=document.getElementById('editExplanation');
+  if(stem) d.q[0]=stem.value;
+  if(exp) d.q[3]=exp.value;
+  document.querySelectorAll('[data-edit-option]').forEach(el=>{ d.q[1][+el.dataset.editOption]=el.value; });
+  const selected=document.querySelector('input[name="editCorrect"]:checked');
+  if(selected) d.q[2]=+selected.value;
 }
 function optionsEditorBlock(q){
   if (typeof richKind!=='function') return '';
@@ -65,28 +76,30 @@ function drawQuestionEditor(){
       if(t.closest('[data-edit-original]')){
         if(confirm('Remove your personal correction and restore the bundled original?')){
           const old=S.edits[d.key];delete S.edits[d.key];
-          try{localStorage.setItem(SKEY,JSON.stringify(S));}catch(err){if(old)S.edits[d.key]=old;alert('Storage is full. Export a backup before making more changes.');return;}
+          try{localStorage.setItem(SKEY,JSON.stringify(S));queueCloudSave();}catch(err){if(old)S.edits[d.key]=old;alert('Storage is full. Export a backup before making more changes.');return;}
           closeQuestionEditor(true);render();toast('Original restored. Past scores are unchanged.');
         }return;
       }
-      if(t.closest('[data-edit-add]')){if(d.q[1].length<26){d.q[1].push('');d.dirty=true;drawQuestionEditor();}return;}
+      if(t.closest('[data-edit-add]')){if(d.q[1].length<26){syncEditorFields();d.q[1].push('');d.dirty=true;drawQuestionEditor();}return;}
       const rm=t.closest('[data-edit-remove]');if(rm && d.q[1].length>2){
-        const i=+rm.dataset.editRemove;d.q[1].splice(i,1);
+        syncEditorFields();const i=+rm.dataset.editRemove;d.q[1].splice(i,1);
         if(d.q[2]===i)d.q[2]=-1;else if(d.q[2]>i)d.q[2]--;
         d.dirty=true;drawQuestionEditor();return;
       }
     });
-    el.addEventListener('input',e=>{
+    const updateField=e=>{
       if(!editDraft)return;const t=e.target;
       if(t.id==='editStem')d.q[0]=t.value;
       if(t.id==='editExplanation')d.q[3]=t.value;
       if(t.hasAttribute('data-edit-option'))d.q[1][+t.dataset.editOption]=t.value;
       if(t.name==='editCorrect')d.q[2]=+t.value;
       d.dirty=true;
-    });
+    };
+    el.addEventListener('input',updateField);
+    el.addEventListener('change',e=>{ if(e.target.name==='editCorrect') updateField(e); });
   }
   el.innerHTML='<div class="editor-panel"><div class="editor-heading"><div><h2 id="editorTitle">Edit question</h2><p>'+esc(subjectById(d.sid).name)+' · Question '+(d.qi+1)+'</p></div><button type="button" data-edit-close aria-label="Close editor">×</button></div>'
-    + '<div class="editor-scroll"><p class="editor-help">Add the missing case or matching lists below. Changes stay on this device and are included in progress backups. Past scores are not recalculated; an already answered question uses the correction on its next attempt.</p>'
+    + '<div class="editor-scroll"><p class="editor-help">Changes update this question immediately, including in future attempts. They stay on this device and are included in backups and Google sync when signed in. Past answers and scores are not recalculated.</p>'
     + '<label for="editStem">Question / full case</label><textarea id="editStem" rows="7" maxlength="30000">'+esc(d.q[0])+'</textarea>'
     + optionsEditorBlock(d.q)
     + '<label for="editExplanation">Explanation</label><textarea id="editExplanation" rows="5" maxlength="30000">'+esc(d.q[3]||'')+'</textarea>'
@@ -96,6 +109,7 @@ function drawQuestionEditor(){
 }
 function saveQuestionEdit(){
   const d=editDraft;if(!d)return;
+  syncEditorFields();
   const q=d.q;q[0]=q[0].trim();
   if(!(typeof richKind==='function' && richKind(q))) q[1]=q[1].map(s=>s.trim());
   q[3]=(q[3]||'').trim();
@@ -103,7 +117,7 @@ function saveQuestionEdit(){
       ? 'Enter the question text. The answer key for this question type comes from the book source.'
       : 'Enter a question, at least two non-empty options, and select the correct answer.');return;}
   S.edits=S.edits||{};const old=S.edits[d.key];S.edits[d.key]=q;
-  try{localStorage.setItem(SKEY,JSON.stringify(S));}catch(e){
+  try{localStorage.setItem(SKEY,JSON.stringify(S));queueCloudSave();}catch(e){
     if(old)S.edits[d.key]=old;else delete S.edits[d.key];
     document.getElementById('editError').textContent='Could not save: device storage is full. Export a backup and free space first.';return;
   }

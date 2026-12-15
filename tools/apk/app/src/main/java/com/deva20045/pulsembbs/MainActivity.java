@@ -38,6 +38,8 @@ import com.google.firebase.firestore.DocumentSnapshot;
 import com.google.firebase.firestore.FieldValue;
 import com.google.firebase.firestore.FirebaseFirestore;
 import com.google.firebase.firestore.FirebaseFirestoreException;
+import com.google.firebase.firestore.ListenerRegistration;
+import com.google.firebase.firestore.Source;
 
 import org.json.JSONObject;
 
@@ -76,6 +78,8 @@ public final class MainActivity extends Activity {
     private FirebaseFirestore firestore;
     private GoogleSignInClient googleSignInClient;
     private FirebaseAuth.AuthStateListener authStateListener;
+    private ListenerRegistration cloudListener;
+    private String watchedUid;
     private final Handler mainHandler = new Handler(Looper.getMainLooper());
     private final ExecutorService cloudExecutor = Executors.newSingleThreadExecutor();
 
@@ -156,8 +160,20 @@ public final class MainActivity extends Activity {
         super.onStart();
         if (auth != null && authStateListener != null) auth.addAuthStateListener(authStateListener);
     }
+    @Override protected void onResume() {
+        super.onResume();
+        if (web != null) web.onResume();
+        syncCloudWatch();
+        callJs("PulseNativeAppResumed");
+    }
+    @Override protected void onPause() {
+        callJs("PulseNativeAppPaused");
+        if (web != null) web.onPause();
+        super.onPause();
+    }
     @Override protected void onStop() {
         if (auth != null && authStateListener != null) auth.removeAuthStateListener(authStateListener);
+        stopCloudWatch();
         super.onStop();
     }
 
@@ -227,7 +243,7 @@ public final class MainActivity extends Activity {
             FirebaseUser user = auth == null ? null : auth.getCurrentUser();
             if (user == null || firestore == null) { notifyJsError("auth"); return; }
             final String uid = user.getUid();
-            progressDocument(uid).get()
+            progressDocument(uid).get(Source.SERVER)
                 .addOnSuccessListener(snapshot -> {
                     if (snapshot == null || !snapshot.exists()) { notifyJsCloudLoaded(uid, "", ""); return; }
                     String payload = snapshot.getString("payload");
@@ -282,6 +298,34 @@ public final class MainActivity extends Activity {
 
     private DocumentReference progressDocument(String uid) {
         return firestore.collection("users").document(uid).collection("progress").document("current");
+    }
+
+    private void stopCloudWatch() {
+        if (cloudListener != null) cloudListener.remove();
+        cloudListener = null;
+        watchedUid = null;
+    }
+
+    private void syncCloudWatch() {
+        if (!webReady || auth == null || firestore == null) return;
+        FirebaseUser user = auth.getCurrentUser();
+        if (user == null) { stopCloudWatch(); return; }
+        final String uid = user.getUid();
+        if (uid.equals(watchedUid) && cloudListener != null) return;
+        stopCloudWatch();
+        watchedUid = uid;
+        cloudListener = progressDocument(uid).addSnapshotListener((snapshot, error) -> {
+            if (!uid.equals(watchedUid)) return;
+            if (error != null) { notifyJsCloudError(uid, cloudErrorCode(error)); return; }
+            if (snapshot == null || snapshot.getMetadata().isFromCache() || snapshot.getMetadata().hasPendingWrites()) return;
+            if (!snapshot.exists()) { notifyJsCloudLoaded(uid, "", ""); return; }
+            String payload = snapshot.getString("payload"), fingerprint = snapshot.getString("fingerprint");
+            if (payload == null || fingerprint == null) { notifyJsCloudError(uid, "corrupt"); return; }
+            cloudExecutor.execute(() -> {
+                try { notifyJsCloudLoaded(uid, decompress(payload), fingerprint); }
+                catch (Exception e) { notifyJsCloudError(uid, "corrupt"); }
+            });
+        });
     }
 
     private void saveCloudProgressNow(String uid, String json, String fingerprint, String expected, boolean force) {
@@ -381,6 +425,7 @@ public final class MainActivity extends Activity {
 
     private void notifyAuthState() {
         if (!webReady || web == null) return;
+        syncCloudWatch();
         final String json = authStateJson();
         runOnUiThread(() -> {
             if (web == null || !webReady) return;
@@ -480,6 +525,7 @@ public final class MainActivity extends Activity {
     }
     @Override protected void onDestroy() {
         if (auth != null && authStateListener != null) auth.removeAuthStateListener(authStateListener);
+        stopCloudWatch();
         cloudExecutor.shutdown();
         if (web != null) { web.destroy(); web = null; }
         super.onDestroy();

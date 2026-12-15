@@ -9,6 +9,7 @@ on:
       - 'index.html'
       - 'tools/apk/**'
       - 'tools/app/**'
+      - 'tools/test-continuity.js'
   workflow_dispatch:
 
 permissions:
@@ -44,6 +45,9 @@ jobs:
           set -euo pipefail
           python3 tools/app/assemble.py "$RUNNER_TEMP/reassembled-index.html"
           cmp --silent index.html "$RUNNER_TEMP/reassembled-index.html"
+          node --check tools/app/app.js
+          node --check tools/app/editor.js
+          node --check tools/test-continuity.js
           python3 tools/test-option-revisions.py
           python3 tools/audit-options.py > "$RUNNER_TEMP/OPTION-AUDIT.md"
           cmp --silent tools/OPTION-AUDIT.md "$RUNNER_TEMP/OPTION-AUDIT.md"
@@ -79,7 +83,7 @@ jobs:
           AAPT="$ANDROID_SDK_ROOT/build-tools/35.0.0/aapt"
           "$APKSIGNER" verify --verbose --print-certs PULSE-MBBS-offline.apk 2>&1 | tee "$RUNNER_TEMP/apksigner-verification.log"
           grep -Fq "Signer #1 certificate SHA-256 digest: $EXPECTED_CERT" "$RUNNER_TEMP/apksigner-verification.log"
-          "$AAPT" dump badging PULSE-MBBS-offline.apk | grep -F "package: name='com.deva20045.pulsembbs' versionCode='7' versionName='1.6'"
+          "$AAPT" dump badging PULSE-MBBS-offline.apk | grep -F "package: name='com.deva20045.pulsembbs' versionCode='8' versionName='1.7'"
           unzip -p PULSE-MBBS-offline.apk assets/index.html > "$RUNNER_TEMP/bundled-index.html"
           cmp --silent index.html "$RUNNER_TEMP/bundled-index.html"
           echo 'APK signature, release certificate, package/version, and embedded HTML verified.'
@@ -93,14 +97,14 @@ jobs:
           if git diff --cached --quiet; then
             echo 'The tracked APK is already current.'
           else
-            git commit -m 'Update PULSE MBBS APK to 1.6 (code 7)'
+            git commit -m 'Update PULSE MBBS APK to 1.7 (code 8)'
             git push origin "HEAD:${GITHUB_REF_NAME}"
           fi
 
       - name: Upload APK for download on Android
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
-          name: PULSE-MBBS-offline-1.6-code-7
+          name: PULSE-MBBS-offline-1.7-code-8
           path: PULSE-MBBS-offline.apk
           if-no-files-found: error
           retention-days: 14

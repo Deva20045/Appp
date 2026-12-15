@@ -7,7 +7,7 @@ only in the Android app's Settings. When signed in and online, the native Fireba
 SDK syncs the user's progress to Firestore. The WebView itself remains network
 blocked.
 
-Package: `com.deva20045.pulsembbs` · current source release: **1.6 / versionCode 7**.
+Package: `com.deva20045.pulsembbs` · current source release: **1.7 / versionCode 8**.
 The app requests `INTERNET` only for native Firebase Authentication/Firestore,
 plus the existing `VIBRATE` and `ACCESS_NETWORK_STATE` permissions.
 
@@ -42,7 +42,7 @@ Progress stays local unless the user signs in. On first sign-in, an empty cloud 
 initialized from the current device; an empty new device restores the cloud copy.
 If both copies changed independently, the app asks whether to use the cloud copy or
 replace it with this device's copy—there is no silent overwrite. Later edits sync
-after a short debounce; **Sync now** is available in Settings. Cloud payloads are
+after a short debounce; the app also refreshes when reopened or online, listens for changes while open, and retries network failures. **Sync now** is available in Settings. Cloud payloads are
 gzipped and fingerprinted. A failed/offline sync never blocks studying or changes
 the local backup. A cloud payload too large for one Firestore document is rejected
 with a message; the user's local progress remains intact and can still be exported.
@@ -72,9 +72,18 @@ cd tools/apk
 ./build.sh
 ```
 
-The output is `PULSE-MBBS-offline.apk` in the repository root. It is version 1.6 /
-code 7, so it upgrades 1.5 and earlier versions in place when signed with the original key. The source
+The output is `PULSE-MBBS-offline.apk` in the repository root. It is version 1.7 /
+code 8, so it upgrades 1.6 and earlier versions in place when signed with the original key. The source
 manifest and the build use the same version.
+
+## Study continuity and personal edits
+
+Home and subject Continue point to the next unfinished unit after completion; a
+completed unit is not advertised as having questions left. Saved quiz positions,
+fill drafts, matching selections and flashcard flips resume after reopening. The
+latest quiz or flashcard session is preferred when both are saved; the other is
+still available on Home. Personal edits update the displayed question immediately,
+including after an answer or in results; recorded answers and scores stay unchanged.
 
 ## Progress backups
 
