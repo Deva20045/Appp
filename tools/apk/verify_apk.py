@@ -127,6 +127,15 @@ def verify(path, expect_html=None, expect_cert=None, compare_old=None):
                 sf_sections[nm] = base64.b64decode(dg)
         bad_sf = []
         for nm, dg in sf_sections.items():
+            # AGP may place version metadata under META-INF in the .SF file
+            # without a corresponding MANIFEST.MF section. Android ignores
+            # those META-INF payload entries during APK verification; all
+            # application/resource entries must still have matching sections.
+            if nm not in sections:
+                if nm.startswith('META-INF/'):
+                    continue
+                bad_sf.append(nm)
+                continue
             sec = ('Name: %s\r\nSHA-256-Digest: %s\r\n\r\n'
                    % (nm, base64.b64encode(sections[nm]).decode())).encode()
             if hashlib.sha256(sec).digest() != dg:
