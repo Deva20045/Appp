@@ -27,7 +27,13 @@ offline native-bridge smoke test. This is not Android-device testing.
 
 ## Android release: GitHub Actions signing path
 
-**Built and verified: 1.6 / versionCode 7.**
+**Current target: 1.8 / versionCode 9.** The user reported Android 13 rejects the
+APK while an installed copy shows Version 1.7. The prior main-branch APK was 1.6/code 7,
+which Android treats as a downgrade. The next signed build uses code 9 to upgrade
+without uninstalling and losing local progress. Await the linked workflow run before
+distributing the new APK.
+
+Historical 1.6 / code 7 build details follow:
 
 - Successful run: https://github.com/Deva20045/Appp/actions/runs/49469635638
 - Source commit: `d85556746d83af9628831a9798260758a76f4b18`
