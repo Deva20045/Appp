@@ -1,0 +1,1325 @@
+{
+  "date": "2026-12-16",
+  "scope": "Editorial reframe of existing Gyne question stems only. No question, option, correct answer, explanation, ID, chapter, unit or metadata was removed or changed.",
+  "source": {
+    "path": "tools/sources/gyne-data.json",
+    "sha256": "630ee4a770c3356cb333406848ed9e3804bd440c2ef2c509a37e322e6ef4055d"
+  },
+  "baseline_bank_sha256": "d6ea1578281cb6a854083b3d85f87d115acd8e7e0be8f61e1a6559eb6603e2fe",
+  "revised_bank_sha256": "d3001d8c26ee8adf8f57fb3f70ca582e4bcb945fc20084d7109bd0d27fefa457",
+  "counts": {
+    "gyne_questions_before": 4947,
+    "gyne_questions_after": 4947,
+    "edited_stems": 161,
+    "audit_before": {
+      "fill_up_label": 306,
+      "scenario_label": 220,
+      "source_check_label": 37,
+      "printed_word": 698,
+      "page_or_scan_number": 193,
+      "odd_one_out_label": 108,
+      "informal_mc": 29,
+      "informal_lc": 0
+    },
+    "audit_after": {
+      "fill_up_label": 298,
+      "scenario_label": 207,
+      "source_check_label": 0,
+      "printed_word": 629,
+      "page_or_scan_number": 170,
+      "odd_one_out_label": 96,
+      "informal_mc": 25,
+      "informal_lc": 0
+    }
+  },
+  "changes": [
+    {
+      "index": 2120,
+      "source_question_id": "ch30-u1-q1",
+      "chapter": "Disorders of Sexual Development (46XX)",
+      "unit": "The 46XX DSD Classification Tree",
+      "before": "The 46XX DSD chapter opens with two broad heads. Which pair heads the tree printed at the top of the page?",
+      "after": "Which two broad categories are used to classify causes of 46,XX disorders of sex development (DSD)?"
+    },
+    {
+      "index": 2121,
+      "source_question_id": "ch30-u1-q2",
+      "chapter": "Disorders of Sexual Development (46XX)",
+      "unit": "The 46XX DSD Classification Tree",
+      "before": "Under 'abnormal development of gonads', the two entries listed are:",
+      "after": "Which two conditions are grouped under abnormal gonadal development in 46,XX DSD?"
+    },
+    {
+      "index": 2122,
+      "source_question_id": "ch30-u1-q3",
+      "chapter": "Disorders of Sexual Development (46XX)",
+      "unit": "The 46XX DSD Classification Tree",
+      "before": "Fill up: The chapter is titled 'Disorders of sexual development in ____'.",
+      "after": "This section covers disorders of sex development in individuals with which karyotype?"
+    },
+    {
+      "index": 2123,
+      "source_question_id": "ch30-u1-q4",
+      "chapter": "Disorders of Sexual Development (46XX)",
+      "unit": "The 46XX DSD Classification Tree",
+      "before": "True/False: In the 46XX DSD tree, ovotestes is filed under 'abnormal development of gonads'.",
+      "after": "In 46,XX DSD, ovotesticular DSD is grouped under abnormal gonadal development. True or false?"
+    },
+    {
+      "index": 2124,
+      "source_question_id": "ch30-u1-q5",
+      "chapter": "Disorders of Sexual Development (46XX)",
+      "unit": "The 46XX DSD Classification Tree",
+      "before": "Odd one out - which is NOT a branch printed under 'ambiguous genitalia' in the 46XX tree?",
+      "after": "Which condition belongs to abnormal gonadal development rather than the ambiguous-genitalia category in 46,XX DSD?"
+    },
+    {
+      "index": 2125,
+      "source_question_id": "ch30-u1-q6",
+      "chapter": "Disorders of Sexual Development (46XX)",
+      "unit": "The 46XX DSD Classification Tree",
+      "before": "A 46XX DSD classification lists 'a. Turner's syndrome' with the sub-line '45 XO (m/c) → streak ovary'. Which additional karyotype is printed under the mosaic arm?",
+      "after": "In mosaic Turner syndrome, which karyotype–gonadal finding pair is associated with the 46,XY cell line?"
+    },
+    {
+      "index": 2126,
+      "source_question_id": "ch30-u1-q7",
+      "chapter": "Disorders of Sexual Development (46XX)",
+      "unit": "The 46XX DSD Classification Tree",
+      "before": "Match the Turner's karyotype with the gonad printed beside it - 1) 45XO (m/c) 2) Mosaic 45XO 3) Mosaic 46XY ... A) Streak ovaries B) Dysgenetic testes C) Streak ovary",
+      "after": "Match each Turner-syndrome karyotype with its associated gonadal finding:"
+    },
+    {
+      "index": 2127,
+      "source_question_id": "ch30-u1-q8",
+      "chapter": "Disorders of Sexual Development (46XX)",
+      "unit": "The 46XX DSD Classification Tree",
+      "before": "Under raised maternal androgens, the three sources printed are:",
+      "after": "Which three maternal causes of androgen excess can virilise a 46,XX fetus?"
+    },
+    {
+      "index": 2131,
+      "source_question_id": "ch30-u1-q12",
+      "chapter": "Disorders of Sexual Development (46XX)",
+      "unit": "The 46XX DSD Classification Tree",
+      "before": "In placental aromatase deficiency, the arrow printed is 'aromatase ↓ → estrogen ↓'. What else is marked as raised?",
+      "after": "In placental aromatase deficiency, reduced estrogen production is accompanied by an increase in which hormone group?"
+    },
+    {
+      "index": 2132,
+      "source_question_id": "ch30-u1-q13",
+      "chapter": "Disorders of Sexual Development (46XX)",
+      "unit": "The 46XX DSD Classification Tree",
+      "before": "Which statement about the printed 46XX DSD tree is correct?",
+      "after": "Which statement correctly classifies Turner syndrome within 46,XX DSD?"
+    },
+    {
+      "index": 2134,
+      "source_question_id": "ch30-u2-q2",
+      "chapter": "Disorders of Sexual Development (46XX)",
+      "unit": "Ovotestes - Basics and Old Terminology",
+      "before": "The karyotype frequency in ovotestes is printed as:",
+      "after": "In ovotesticular DSD, which karyotype is more common?"
+    },
+    {
+      "index": 2135,
+      "source_question_id": "ch30-u2-q3",
+      "chapter": "Disorders of Sexual Development (46XX)",
+      "unit": "Ovotestes - Basics and Old Terminology",
+      "before": "A child with ovotesticular DSD is karyotyped. Which result would the printed order make the MORE likely finding?",
+      "after": "A child with ovotesticular DSD is karyotyped. Which result is more likely?"
+    },
+    {
+      "index": 2136,
+      "source_question_id": "ch30-u2-q4",
+      "chapter": "Disorders of Sexual Development (46XX)",
+      "unit": "Ovotestes - Basics and Old Terminology",
+      "before": "Odd one out - which term is NOT a printed synonym or label for ovotestes?",
+      "after": "Which term is NOT another name or classification label for ovotesticular DSD?"
+    },
+    {
+      "index": 2140,
+      "source_question_id": "ch30-u3-q2",
+      "chapter": "Disorders of Sexual Development (46XX)",
+      "unit": "Ovotestes - Pattern and Internal Genitalia",
+      "before": "The LEAST common pattern printed for ovotestes is:",
+      "after": "Which pattern of gonadal-tissue distribution is least common in ovotesticular DSD?"
+    },
+    {
+      "index": 2145,
+      "source_question_id": "ch30-u3-q7",
+      "chapter": "Disorders of Sexual Development (46XX)",
+      "unit": "Ovotestes - Pattern and Internal Genitalia",
+      "before": "A surgeon removes a left ovary and finds a Fallopian tube and hemi-uterus on that side. According to the printed rule this is because:",
+      "after": "A patient with ovotesticular DSD has an ovary, fallopian tube and hemi-uterus on the left. Which developmental rule explains this same-side arrangement?"
+    },
+    {
+      "index": 2147,
+      "source_question_id": "ch30-u3-q9",
+      "chapter": "Disorders of Sexual Development (46XX)",
+      "unit": "Ovotestes - Pattern and Internal Genitalia",
+      "before": "Odd one out - which finding does NOT follow the printed 'side of the gonad' rule?",
+      "after": "Which finding contradicts the rule that internal genital structures correspond to the gonad on the same side?"
+    },
+    {
+      "index": 2154,
+      "source_question_id": "ch30-u4-q7",
+      "chapter": "Disorders of Sexual Development (46XX)",
+      "unit": "Ovotestes - External Genitalia and Puberty",
+      "before": "Match the pubertal event in ovotestes with its printed frequency - 1) Gynaecomastia 2) Menstruation ... A) 1/4th cases B) >= 3/4th cases",
+      "after": "Match each pubertal feature of ovotesticular DSD with its reported frequency:"
+    },
+    {
+      "index": 2157,
+      "source_question_id": "ch30-u4-q10",
+      "chapter": "Disorders of Sexual Development (46XX)",
+      "unit": "Ovotestes - External Genitalia and Puberty",
+      "before": "Odd one out - which is NOT a printed pubertal feature of ovotestes?",
+      "after": "Which is NOT a typical pubertal feature of ovotesticular DSD?"
+    },
+    {
+      "index": 2160,
+      "source_question_id": "ch30-u5-q3",
+      "chapter": "Disorders of Sexual Development (46XX)",
+      "unit": "Pathophysiology of CAH - Entry and Adrenal Map",
+      "before": "Which trophic hormone drives the adrenal cortex in the printed physiology diagram?",
+      "after": "Which hormone stimulates the adrenal cortex at the start of steroidogenesis?"
+    },
+    {
+      "index": 2161,
+      "source_question_id": "ch30-u5-q4",
+      "chapter": "Disorders of Sexual Development (46XX)",
+      "unit": "Pathophysiology of CAH - Entry and Adrenal Map",
+      "before": "Fill up: The adrenal steroidogenic precursor printed at the head of both pathways is ____.",
+      "after": "Which steroid precursor gives rise to both major adrenal steroidogenic pathways?"
+    },
+    {
+      "index": 2166,
+      "source_question_id": "ch30-u5-q9",
+      "chapter": "Disorders of Sexual Development (46XX)",
+      "unit": "Pathophysiology of CAH - Entry and Adrenal Map",
+      "before": "Which androgen is labelled the 'stronger androgen' in the printed summary?",
+      "after": "Which androgen is more potent: testosterone or DHEA?"
+    },
+    {
+      "index": 2167,
+      "source_question_id": "ch30-u5-q10",
+      "chapter": "Disorders of Sexual Development (46XX)",
+      "unit": "Pathophysiology of CAH - Entry and Adrenal Map",
+      "before": "In females, the printed fate of testosterone is conversion by aromatase into:",
+      "after": "In females, aromatase converts testosterone into which hormone?"
+    },
+    {
+      "index": 2168,
+      "source_question_id": "ch30-u5-q11",
+      "chapter": "Disorders of Sexual Development (46XX)",
+      "unit": "Pathophysiology of CAH - Entry and Adrenal Map",
+      "before": "Which two adrenal end-products carry the printed phrase 'negative feedback on ACTH'?",
+      "after": "Which two adrenal steroid hormones exert negative feedback on ACTH?"
+    },
+    {
+      "index": 2171,
+      "source_question_id": "ch30-u5-q14",
+      "chapter": "Disorders of Sexual Development (46XX)",
+      "unit": "Pathophysiology of CAH - Entry and Adrenal Map",
+      "before": "Which pair of enzymes is printed as the adrenal gland's list on the sex-steroid side?",
+      "after": "Which two enzymes participate in adrenal sex-steroid synthesis?"
+    },
+    {
+      "index": 2172,
+      "source_question_id": "ch30-u5-q15",
+      "chapter": "Disorders of Sexual Development (46XX)",
+      "unit": "Pathophysiology of CAH - Entry and Adrenal Map",
+      "before": "Which triplet of enzymes is printed on the adrenal gland's corticosteroid side?",
+      "after": "Which three enzymes participate in adrenal corticosteroid synthesis?"
+    },
+    {
+      "index": 2173,
+      "source_question_id": "ch30-u5-q16",
+      "chapter": "Disorders of Sexual Development (46XX)",
+      "unit": "Pathophysiology of CAH - Entry and Adrenal Map",
+      "before": "Fill up: Two distinct estrogen products are printed as estradiol and ____ from aromatase action.",
+      "after": "Besides estradiol, which estrogen is produced when aromatase acts on androgens?"
+    },
+    {
+      "index": 2175,
+      "source_question_id": "ch30-u5-q18",
+      "chapter": "Disorders of Sexual Development (46XX)",
+      "unit": "Pathophysiology of CAH - Entry and Adrenal Map",
+      "before": "True/False: In the printed diagram, aromatase acts on androstenedione and testosterone to give estrogens.",
+      "after": "True or false: Aromatase converts androstenedione and testosterone into estrogens."
+    },
+    {
+      "index": 2176,
+      "source_question_id": "ch30-u5-q19",
+      "chapter": "Disorders of Sexual Development (46XX)",
+      "unit": "Pathophysiology of CAH - Entry and Adrenal Map",
+      "before": "Odd one out - which enzyme is NOT part of the printed adrenal steroidogenic map?",
+      "after": "Which enzyme is NOT part of adrenal steroidogenesis?"
+    },
+    {
+      "index": 2179,
+      "source_question_id": "ch30-u6-q3",
+      "chapter": "Disorders of Sexual Development (46XX)",
+      "unit": "Clinical Features of CAH",
+      "before": "The phrase 'salt water wasting' is printed with which accompanying descriptor?",
+      "after": "In salt-wasting congenital adrenal hyperplasia, which additional clinical feature is expected?"
+    },
+    {
+      "index": 2186,
+      "source_question_id": "ch30-u6-q10",
+      "chapter": "Disorders of Sexual Development (46XX)",
+      "unit": "Clinical Features of CAH",
+      "before": "True/False: The newborn male with CAH has ambiguous genitalia according to this page.",
+      "after": "A newborn boy with congenital adrenal hyperplasia (CAH) has ambiguous external genitalia. True or false?"
+    },
+    {
+      "index": 2188,
+      "source_question_id": "ch30-u6-q12",
+      "chapter": "Disorders of Sexual Development (46XX)",
+      "unit": "Clinical Features of CAH",
+      "before": "Which of the four listed aldosterone-deficiency features is printed with a bracketed explanation?",
+      "after": "Which feature of aldosterone deficiency is described by the phrase “salt and water wasting”?"
+    },
+    {
+      "index": 2195,
+      "source_question_id": "ch30-u7-q7",
+      "chapter": "Disorders of Sexual Development (46XX)",
+      "unit": "Screening, Diagnosis and Acute Management",
+      "before": "Scenario: A neonate with ambiguous genitalia has a screening 17-OH progesterone of 540 ng/dL. What is the correct next step per the printed algorithm?",
+      "after": "A neonate with ambiguous genitalia has a screening 17-hydroxyprogesterone level of 540 ng/dL. What is the next investigation in the suspected-CAH pathway?"
+    },
+    {
+      "index": 2209,
+      "source_question_id": "ch30-u8-q5",
+      "chapter": "Disorders of Sexual Development (46XX)",
+      "unit": "Prenatal Dexamethasone and Chorionic Villus Sampling",
+      "before": "The indication printed at the head of the antenatal algorithm is:",
+      "after": "In which pregnancy history is antenatal treatment considered to reduce virilisation from CAH?"
+    },
+    {
+      "index": 2210,
+      "source_question_id": "ch30-u8-q6",
+      "chapter": "Disorders of Sexual Development (46XX)",
+      "unit": "Prenatal Dexamethasone and Chorionic Villus Sampling",
+      "before": "If CVS shows a male fetus, the printed instruction is to:",
+      "after": "If prenatal testing identifies a male fetus, what is the next step in antenatal dexamethasone management?"
+    },
+    {
+      "index": 2213,
+      "source_question_id": "ch30-u8-q9",
+      "chapter": "Disorders of Sexual Development (46XX)",
+      "unit": "Prenatal Dexamethasone and Chorionic Villus Sampling",
+      "before": "True/False: The note on this page describes CAH as an X-linked recessive disorder.",
+      "after": "The study note incorrectly labels CAH as X-linked recessive. Does the note make this claim? True or false?"
+    },
+    {
+      "index": 2214,
+      "source_question_id": "ch30-u8-q10",
+      "chapter": "Disorders of Sexual Development (46XX)",
+      "unit": "Prenatal Dexamethasone and Chorionic Villus Sampling",
+      "before": "Scenario: A woman whose first child had CAH presents at 6 weeks of gestation. What is the correct printed plan?",
+      "after": "A woman whose previous child had CAH presents at six weeks of gestation. What is the recommended next step in the antenatal plan?"
+    },
+    {
+      "index": 2215,
+      "source_question_id": "ch30-u8-q11",
+      "chapter": "Disorders of Sexual Development (46XX)",
+      "unit": "Prenatal Dexamethasone and Chorionic Villus Sampling",
+      "before": "Odd one out - which does NOT appear in the antenatal dexamethasone page?",
+      "after": "Which investigation is NOT part of the antenatal dexamethasone protocol for a pregnancy at risk of CAH?"
+    },
+    {
+      "index": 2223,
+      "source_question_id": "ch30-u9-q8",
+      "chapter": "Disorders of Sexual Development (46XX)",
+      "unit": "Other Enzyme Deficiencies Causing DSD",
+      "before": "Which two steroids are printed as deficient in 3-beta HSD deficiency?",
+      "after": "Which two steroid hormones are deficient in 3-beta-hydroxysteroid dehydrogenase deficiency?"
+    },
+    {
+      "index": 2227,
+      "source_question_id": "ch30-u9-q12",
+      "chapter": "Disorders of Sexual Development (46XX)",
+      "unit": "Other Enzyme Deficiencies Causing DSD",
+      "before": "The skeletal syndrome printed with P450 oxidoreductase deficiency is:",
+      "after": "Which skeletal syndrome is associated with P450 oxidoreductase deficiency?"
+    },
+    {
+      "index": 2228,
+      "source_question_id": "ch30-u9-q13",
+      "chapter": "Disorders of Sexual Development (46XX)",
+      "unit": "Other Enzyme Deficiencies Causing DSD",
+      "before": "The example of skeletal abnormality printed under Antley-Bixler syndrome is:",
+      "after": "Which skeletal abnormality is characteristic of Antley–Bixler syndrome?"
+    },
+    {
+      "index": 2231,
+      "source_question_id": "ch30-u9-q16",
+      "chapter": "Disorders of Sexual Development (46XX)",
+      "unit": "Other Enzyme Deficiencies Causing DSD",
+      "before": "Odd one out - which enzyme block is NOT printed with a fetal-sex genital table on this page?",
+      "after": "Which enzyme deficiency is grouped under CAH rather than with the other enzyme-defect causes of 46,XX DSD?"
+    },
+    {
+      "index": 2243,
+      "source_question_id": "ch30-u11-q2",
+      "chapter": "Disorders of Sexual Development (46XX)",
+      "unit": "Ovotestes and Classification - Second Pass",
+      "before": "Which two sub-lines are printed beneath Turner's syndrome in the tree?",
+      "after": "Which two karyotype patterns are associated with Turner syndrome in this classification?"
+    },
+    {
+      "index": 2246,
+      "source_question_id": "ch30-u11-q5",
+      "chapter": "Disorders of Sexual Development (46XX)",
+      "unit": "Ovotestes and Classification - Second Pass",
+      "before": "Odd one out - which is NOT printed as a source of raised maternal androgens?",
+      "after": "Which is NOT a cause of maternal androgen excess that can virilise a 46,XX fetus?"
+    },
+    {
+      "index": 2247,
+      "source_question_id": "ch30-u11-q6",
+      "chapter": "Disorders of Sexual Development (46XX)",
+      "unit": "Ovotestes and Classification - Second Pass",
+      "before": "Which karyotype is printed as MOST common in the Turner's branch of the 46XX tree?",
+      "after": "Which karyotype is most commonly associated with Turner syndrome?"
+    },
+    {
+      "index": 2249,
+      "source_question_id": "ch30-u11-q8",
+      "chapter": "Disorders of Sexual Development (46XX)",
+      "unit": "Ovotestes and Classification - Second Pass",
+      "before": "Scenario: A virilised 46XX newborn's mother took danazol in early pregnancy. Which printed item covers this?",
+      "after": "A virilised 46,XX newborn's mother took danazol early in pregnancy. Which cause best explains the virilisation?"
+    },
+    {
+      "index": 2252,
+      "source_question_id": "ch30-u12-q1",
+      "chapter": "Disorders of Sexual Development (46XX)",
+      "unit": "Adrenal Map and CAH - Second Pass",
+      "before": "Fill up: The diagram's topmost regulator, ACTH, is shown acting on the ____.",
+      "after": "Which hormone stimulates the adrenal gland at the start of the steroid-synthesis pathway?"
+    },
+    {
+      "index": 2253,
+      "source_question_id": "ch30-u12-q2",
+      "chapter": "Disorders of Sexual Development (46XX)",
+      "unit": "Adrenal Map and CAH - Second Pass",
+      "before": "In the printed diagram, 17-OH progesterone is the substrate for which enzyme on the cortisol route?",
+      "after": "In cortisol synthesis, which enzyme acts on 17-hydroxyprogesterone?"
+    },
+    {
+      "index": 2255,
+      "source_question_id": "ch30-u12-q4",
+      "chapter": "Disorders of Sexual Development (46XX)",
+      "unit": "Adrenal Map and CAH - Second Pass",
+      "before": "Which enzyme is printed on the progesterone-to-deoxycorticosterone arrow?",
+      "after": "Which enzyme converts progesterone to deoxycorticosterone in adrenal steroid synthesis?"
+    },
+    {
+      "index": 2256,
+      "source_question_id": "ch30-u12-q5",
+      "chapter": "Disorders of Sexual Development (46XX)",
+      "unit": "Adrenal Map and CAH - Second Pass",
+      "before": "True/False: According to the printed map, DHEA is a weaker androgen than testosterone.",
+      "after": "True or false: DHEA is a weaker androgen than testosterone."
+    },
+    {
+      "index": 2257,
+      "source_question_id": "ch30-u12-q6",
+      "chapter": "Disorders of Sexual Development (46XX)",
+      "unit": "Adrenal Map and CAH - Second Pass",
+      "before": "Which estrogen label is printed on the aromatase arrow from androstenedione rather than from testosterone?",
+      "after": "Aromatase converts androstenedione into which estrogen?"
+    },
+    {
+      "index": 2258,
+      "source_question_id": "ch30-u12-q7",
+      "chapter": "Disorders of Sexual Development (46XX)",
+      "unit": "Adrenal Map and CAH - Second Pass",
+      "before": "Odd one out - which steroid is NOT an end-product of the printed adrenal map?",
+      "after": "Which steroid is NOT an end product of adrenal steroidogenesis?"
+    },
+    {
+      "index": 2269,
+      "source_question_id": "ch30-u12-q18",
+      "chapter": "Disorders of Sexual Development (46XX)",
+      "unit": "Adrenal Map and CAH - Second Pass",
+      "before": "Scenario: A 46XY newborn has ambiguous genitalia; the 46XX sibling is entirely normal. Which defect fits the printed 'male only' column?",
+      "after": "A 46,XY newborn has ambiguous genitalia while a 46,XX sibling is unaffected. Which defect is confined to 46,XY DSD?"
+    },
+    {
+      "index": 2271,
+      "source_question_id": "ch31-u1-q1",
+      "chapter": "Disorders of Sexual Development (46XY)",
+      "unit": "The Two-Column Classification Tree",
+      "before": "The 46XY DSD page divides its causes into two columns headed by the appearance of the external genitalia. Which pair?",
+      "after": "Which two categories are used to classify 46,XY DSD by external-genital appearance?"
+    },
+    {
+      "index": 2274,
+      "source_question_id": "ch31-u1-q4",
+      "chapter": "Disorders of Sexual Development (46XY)",
+      "unit": "The Two-Column Classification Tree",
+      "before": "How many causes are printed in the 'female external genitalia' column?",
+      "after": "How many diagnoses in this 46,XY DSD classification are associated with female-appearing external genitalia?"
+    },
+    {
+      "index": 2275,
+      "source_question_id": "ch31-u1-q5",
+      "chapter": "Disorders of Sexual Development (46XY)",
+      "unit": "The Two-Column Classification Tree",
+      "before": "The third cause printed in the female-external-genitalia column is:",
+      "after": "Which diagnosis is third in the list of causes of female-appearing external genitalia in 46,XY DSD?"
+    },
+    {
+      "index": 2277,
+      "source_question_id": "ch31-u1-q7",
+      "chapter": "Disorders of Sexual Development (46XY)",
+      "unit": "The Two-Column Classification Tree",
+      "before": "Match each female-external-genitalia cause with its printed rank - 1) Complete AIS 2) Swyer's syndrome 3) 5-alpha reductase deficiency 4) LH receptor defect ... A) 3 B) 1 C) 4 D) 2",
+      "after": "Match each diagnosis with its position in the list of causes of female-appearing external genitalia:"
+    },
+    {
+      "index": 2283,
+      "source_question_id": "ch31-u1-q13",
+      "chapter": "Disorders of Sexual Development (46XY)",
+      "unit": "The Two-Column Classification Tree",
+      "before": "Scenario: A 46XY infant is born with completely female-looking external genitalia. Which column of the printed tree should be searched first?",
+      "after": "A 46,XY infant has female-appearing external genitalia. Which diagnostic category should be considered first?"
+    },
+    {
+      "index": 2284,
+      "source_question_id": "ch31-u1-q14",
+      "chapter": "Disorders of Sexual Development (46XY)",
+      "unit": "The Two-Column Classification Tree",
+      "before": "Fill up: The page heading reads '46 XY DSD (Disorders of Sexual ____)'.",
+      "after": "What does the abbreviation DSD stand for?"
+    },
+    {
+      "index": 2297,
+      "source_question_id": "ch31-u2-q13",
+      "chapter": "Disorders of Sexual Development (46XY)",
+      "unit": "Shared Characteristics and the Inguinal Hernia Clue",
+      "before": "Odd one out - which is NOT printed as a shared characteristic of 46XY DSD?",
+      "after": "Which feature is NOT shared across 46,XY DSD conditions?"
+    },
+    {
+      "index": 2300,
+      "source_question_id": "ch31-u3-q3",
+      "chapter": "Disorders of Sexual Development (46XY)",
+      "unit": "Complete Androgen Insensitivity Syndrome",
+      "before": "Which four structures are all marked 'N' (normal) at the top of the complete AIS diagram?",
+      "after": "In complete androgen insensitivity syndrome (AIS), which four structures are typically normal?"
+    },
+    {
+      "index": 2308,
+      "source_question_id": "ch31-u3-q11",
+      "chapter": "Disorders of Sexual Development (46XY)",
+      "unit": "Complete Androgen Insensitivity Syndrome",
+      "before": "Which two consequences are printed next to the abdominal testis?",
+      "after": "What two risks are associated with an intra-abdominal testis in complete AIS?"
+    },
+    {
+      "index": 2323,
+      "source_question_id": "ch31-u4-q4",
+      "chapter": "Disorders of Sexual Development (46XY)",
+      "unit": "Hormonal Profile of Complete AIS",
+      "before": "Fill up: The Sertoli cell marker printed in the profile is inhibin ____.",
+      "after": "Which inhibin subtype is secreted by Sertoli cells?"
+    },
+    {
+      "index": 2324,
+      "source_question_id": "ch31-u4-q5",
+      "chapter": "Disorders of Sexual Development (46XY)",
+      "unit": "Hormonal Profile of Complete AIS",
+      "before": "The same 'raised LH with normal FSH' pattern is printed alongside which other diagnosis?",
+      "after": "The raised-LH, normal-FSH pattern seen in AIS can also occur in which condition?"
+    },
+    {
+      "index": 2327,
+      "source_question_id": "ch31-u4-q8",
+      "chapter": "Disorders of Sexual Development (46XY)",
+      "unit": "Hormonal Profile of Complete AIS",
+      "before": "Match the hormone to its printed direction in AIS - 1) GnRH 2) LH 3) FSH 4) Testosterone ... A) Normal B) Raised",
+      "after": "Match each hormone with its expected level in complete AIS:"
+    },
+    {
+      "index": 2328,
+      "source_question_id": "ch31-u4-q9",
+      "chapter": "Disorders of Sexual Development (46XY)",
+      "unit": "Hormonal Profile of Complete AIS",
+      "before": "Scenario: A phenotypic woman with primary amenorrhoea has LH 18 IU/L, FSH 5 IU/L and testosterone in the male range. Which diagnosis does the printed inference support?",
+      "after": "A phenotypic woman with primary amenorrhoea has raised LH, normal-range FSH and testosterone in the male range. Which diagnosis is most likely?"
+    },
+    {
+      "index": 2330,
+      "source_question_id": "ch31-u5-q1",
+      "chapter": "Disorders of Sexual Development (46XY)",
+      "unit": "Management of Complete AIS",
+      "before": "The first management instruction printed is to:",
+      "after": "What is the first management priority for a patient with complete AIS?"
+    },
+    {
+      "index": 2341,
+      "source_question_id": "ch31-u5-q12",
+      "chapter": "Disorders of Sexual Development (46XY)",
+      "unit": "Management of Complete AIS",
+      "before": "Odd one out - which is NOT part of printed complete AIS management?",
+      "after": "Which option is NOT part of complete AIS management?"
+    },
+    {
+      "index": 2350,
+      "source_question_id": "ch31-u6-q9",
+      "chapter": "Disorders of Sexual Development (46XY)",
+      "unit": "Partial Androgen Insensitivity Syndrome",
+      "before": "Which two local findings are printed together as features of partial AIS?",
+      "after": "Which two external-genital findings can occur in partial AIS?"
+    },
+    {
+      "index": 2358,
+      "source_question_id": "ch31-u6-q17",
+      "chapter": "Disorders of Sexual Development (46XY)",
+      "unit": "Partial Androgen Insensitivity Syndrome",
+      "before": "Odd one out - which is NOT a printed feature of partial AIS?",
+      "after": "Which finding is NOT characteristic of partial AIS?"
+    },
+    {
+      "index": 2360,
+      "source_question_id": "ch31-u7-q2",
+      "chapter": "Disorders of Sexual Development (46XY)",
+      "unit": "Swyer Syndrome",
+      "before": "How many causes of the dysgenetic gonad are printed?",
+      "after": "How many causes of dysgenetic gonads are included in this 46,XY DSD classification?"
+    },
+    {
+      "index": 2372,
+      "source_question_id": "ch31-u7-q14",
+      "chapter": "Disorders of Sexual Development (46XY)",
+      "unit": "Swyer Syndrome",
+      "before": "Which three presentations are printed for Swyer syndrome?",
+      "after": "Which three presentations are associated with Swyer syndrome?"
+    },
+    {
+      "index": 2389,
+      "source_question_id": "ch31-u8-q11",
+      "chapter": "Disorders of Sexual Development (46XY)",
+      "unit": "5-alpha Reductase Deficiency",
+      "before": "The printed note contrasts this condition with AIS by stating that in AIS:",
+      "after": "How does AIS differ from Swyer syndrome with respect to testosterone conversion?"
+    },
+    {
+      "index": 2394,
+      "source_question_id": "ch31-u8-q16",
+      "chapter": "Disorders of Sexual Development (46XY)",
+      "unit": "5-alpha Reductase Deficiency",
+      "before": "How many rows does the printed partial AIS versus 5-alpha reductase deficiency comparison table have?",
+      "after": "How many comparison categories distinguish partial AIS from 5-alpha-reductase deficiency in this table?"
+    },
+    {
+      "index": 2402,
+      "source_question_id": "ch31-u9-q5",
+      "chapter": "Disorders of Sexual Development (46XY)",
+      "unit": "Second Pass - Classification and AIS",
+      "before": "The page prints a heading 'Location:' immediately before 'COMPLETE AIS' and 'X linked recessive disorder'. What is the location implied by the mechanism?",
+      "after": "In complete AIS, which receptor is defective?"
+    },
+    {
+      "index": 2433,
+      "source_question_id": "ch32-u2-q8",
+      "chapter": "Primary Amenorrhoea",
+      "unit": "Most Common Causes - Overall and in India",
+      "before": "Scenario: An Indian adolescent presents with primary amenorrhoea. Which single diagnosis is statistically most likely per this page?",
+      "after": "Among Indian adolescents presenting with primary amenorrhoea, which diagnosis is most common?"
+    },
+    {
+      "index": 2448,
+      "source_question_id": "ch32-u3-q15",
+      "chapter": "Primary Amenorrhoea",
+      "unit": "Organic Causes by Organ and Hormone Pattern",
+      "before": "True/False: Cryptomenorrhoea appears in the organic causes-by-organ table on this page.",
+      "after": "True or false: Cryptomenorrhoea belongs in the organic causes-by-organ differential for primary amenorrhoea."
+    },
+    {
+      "index": 2453,
+      "source_question_id": "ch32-u4-q5",
+      "chapter": "Primary Amenorrhoea",
+      "unit": "Uterus-Positive versus Uterus-Negative Split",
+      "before": "The axis drawn on this page runs hypothalamus to anterior pituitary to ovary to uterus via which two pituitary hormones?",
+      "after": "Which two pituitary hormones link hypothalamic GnRH to ovarian function along the hypothalamus–pituitary–ovary–uterus axis?"
+    },
+    {
+      "index": 2539,
+      "source_question_id": "ch32-u11-q23",
+      "chapter": "Primary Amenorrhoea",
+      "unit": "Turner Syndrome",
+      "before": "Scenario: A 15-year-old girl with short stature, webbed neck, shield chest and cubitus valgus has primary amenorrhoea. Which two investigations are prioritised by this page?",
+      "after": "A 15-year-old with short stature, webbed neck, shield chest and cubitus valgus presents with primary amenorrhoea. Which two investigations should be prioritised?"
+    },
+    {
+      "index": 2592,
+      "source_question_id": "ch32-u15-q7",
+      "chapter": "Primary Amenorrhoea",
+      "unit": "MRKH Syndrome and Associated Anomalies",
+      "before": "Which faint note on the final primary amenorrhoea page qualifies the vaginal findings in Mullerian agenesis?",
+      "after": "In Müllerian agenesis, which part of the vagina may occasionally be present?"
+    },
+    {
+      "index": 2701,
+      "source_question_id": "ch33-u6-q5",
+      "chapter": "Vaginitis and Cervicitis",
+      "unit": "Anatomy: Ectocervix and Endocervix",
+      "before": "Fill up: Infection of the ____ is what the page defines as cervicitis.",
+      "after": "Cervicitis is an infection of which part of the cervix?"
+    },
+    {
+      "index": 2720,
+      "source_question_id": "ch33-u8-q6",
+      "chapter": "Vaginitis and Cervicitis",
+      "unit": "Examination Findings in Cervicitis",
+      "before": "Scenario: A woman with a friable cervix that bleeds on touch also has adnexal tenderness. What does the printed page suggest?",
+      "after": "A patient has a friable cervix that bleeds on touch and also has adnexal tenderness. What diagnosis should be considered in addition to cervicitis?"
+    },
+    {
+      "index": 2843,
+      "source_question_id": "ch34-u6-q12",
+      "chapter": "Pelvic Inflammatory Disease (PID)",
+      "unit": "Management of PID",
+      "before": "Fill up: The first numbered long-term consequence of PID on this page is ____, described as the most common.",
+      "after": "What is the most common long-term consequence of pelvic inflammatory disease (PID)?"
+    },
+    {
+      "index": 2889,
+      "source_question_id": "ch34-u9-q14",
+      "chapter": "Pelvic Inflammatory Disease (PID)",
+      "unit": "Second Pass - Treatment and Sequelae",
+      "before": "True/False: Fitz-Hugh-Curtis syndrome appears both as an acute complication on the features page and as item 6 in the consequence list.",
+      "after": "True or false: Fitz–Hugh–Curtis syndrome can occur as both an acute complication and a later consequence of PID."
+    },
+    {
+      "index": 3025,
+      "source_question_id": "ch36-u1-q1",
+      "chapter": "Female Infertility: Part 1",
+      "unit": "Causes and WHO ovarian classification",
+      "before": "In the opening female-infertility list, the most common cause is ____, accounting for ____.",
+      "after": "What is the most common cause of female infertility, and what proportion of cases does it account for in this classification?"
+    },
+    {
+      "index": 3028,
+      "source_question_id": "ch36-u1-q3a",
+      "chapter": "Female Infertility: Part 1",
+      "unit": "Causes and WHO ovarian classification",
+      "before": "Alongside submucous fibroid and Mullerian malformation, the two other uterine causes listed on this page are ____ and ____.",
+      "after": "Besides submucous fibroid and Müllerian malformation, which two uterine conditions can contribute to infertility?"
+    },
+    {
+      "index": 3044,
+      "source_question_id": "ch36-u1-q13a",
+      "chapter": "Female Infertility: Part 1",
+      "unit": "Causes and WHO ovarian classification",
+      "before": "Regarding cycle pattern and flow volume, anovulatory cycles on this page are characterised by ____ cycles and ____ bleeding.",
+      "after": "Compared with ovulatory cycles, anovulatory cycles tend to be irregular and cause what pattern of bleeding?"
+    },
+    {
+      "index": 3063,
+      "source_question_id": "ch36-u2-q12",
+      "chapter": "Female Infertility: Part 1",
+      "unit": "Retrospective ovulation tests and vaginal cytology",
+      "before": "[Scenario] Lateral-wall vaginal cytology shows predominantly eosinophilic superficial cells. Which hormonal state does the page assign?",
+      "after": "Vaginal cytology shows mainly eosinophilic superficial cells. Which hormonal state does this pattern suggest?"
+    },
+    {
+      "index": 3065,
+      "source_question_id": "ch36-u2-q13a",
+      "chapter": "Female Infertility: Part 1",
+      "unit": "Retrospective ovulation tests and vaginal cytology",
+      "before": "Match the vaginal cytology smears with their bottom ovulation arrows on this page: 1) Eosinophilic superficial cells (estrogen predominance) 2) Basophilic intermediate cells (progesterone predominance) — A) Ovulation + B) Ovulation −.",
+      "after": "Match each vaginal-cytology pattern with the ovulatory status it indicates: 1) Eosinophilic superficial cells (estrogen predominance) 2) Basophilic intermediate cells (progesterone predominance) — A) Ovulation present B) Ovulation absent."
+    },
+    {
+      "index": 3072,
+      "source_question_id": "ch36-u3-q3",
+      "chapter": "Female Infertility: Part 1",
+      "unit": "Maturation indices, biopsy and luteal defect",
+      "before": "Source-check: under 'Ovulation', the scan prints 'Eg : 0/10/90' together with 'B predominates'. What is the accurate audit of this entry?",
+      "after": "A vaginal-cytology chart gives 0/10/90 for the ovulatory phase but says intermediate (B) cells predominate. What inconsistency should you recognise?"
+    },
+    {
+      "index": 3073,
+      "source_question_id": "ch36-u3-q4",
+      "chapter": "Female Infertility: Part 1",
+      "unit": "Maturation indices, biopsy and luteal defect",
+      "before": "Source-check: under 'Non-ovulation', the scan prints '0/40/60' and 'C predominates'. Which cell type corresponds to C, and what caveat applies across the two branches?",
+      "after": "A non-ovulatory vaginal smear is given as 0/40/60 for A/B/C cells, with C said to predominate. Which cell type is C, and what discrepancy should be noted when comparing the ovulatory values?"
+    },
+    {
+      "index": 3082,
+      "source_question_id": "ch36-u3-q11a",
+      "chapter": "Female Infertility: Part 1",
+      "unit": "Maturation indices, biopsy and luteal defect",
+      "before": "The hormonal abnormality listed under luteal phase defect on this page is ____.",
+      "after": "What hormonal change characterises luteal-phase deficiency?"
+    },
+    {
+      "index": 3099,
+      "source_question_id": "ch36-u4-q11",
+      "chapter": "Female Infertility: Part 1",
+      "unit": "Biopsy indications, progesterone and prediction of ovulation",
+      "before": "Which is NOT a listed sonographic sign under 'Signs of ovulation' on this page?",
+      "after": "Which ultrasound finding is NOT a sign of ovulation?"
+    },
+    {
+      "index": 3101,
+      "source_question_id": "ch36-u4-q12",
+      "chapter": "Female Infertility: Part 1",
+      "unit": "Biopsy indications, progesterone and prediction of ovulation",
+      "before": "The ultrasound image on scan 196 is captioned ____, corresponding to a ____ endometrium on USG.",
+      "after": "On ultrasound, a trilaminar endometrium is described by which paired terms?"
+    },
+    {
+      "index": 3109,
+      "source_question_id": "ch36-u5-q5",
+      "chapter": "Female Infertility: Part 1",
+      "unit": "Induction extensions, POI and ovarian reserve",
+      "before": "Source-check: under Granulosa cells, AMH carries the parenthetical note '(From menarche to puberty)'. What should a learner recognise?",
+      "after": "A note says anti-Müllerian hormone (AMH) is present “from menarche to puberty.” What should you recognise about this timing?"
+    },
+    {
+      "index": 3111,
+      "source_question_id": "ch36-u5-q7",
+      "chapter": "Female Infertility: Part 1",
+      "unit": "Induction extensions, POI and ovarian reserve",
+      "before": "The cycle-dependent ovarian-reserve tests on this page are performed on ____ of the cycle.",
+      "after": "On which cycle days are cycle-dependent ovarian-reserve tests usually performed?"
+    },
+    {
+      "index": 3145,
+      "source_question_id": "ch37-u1-q0a",
+      "chapter": "Female Infertility: Part 2",
+      "unit": "Tubal causes, HSG and chromopertubation",
+      "before": "Female Infertility Part 2 opens by grouping ____, ____ and ____ as causes of ____ tubal blockage.",
+      "after": "Which three conditions can cause unilateral or bilateral tubal blockage?"
+    },
+    {
+      "index": 3147,
+      "source_question_id": "ch37-u1-q2",
+      "chapter": "Female Infertility: Part 2",
+      "unit": "Tubal causes, HSG and chromopertubation",
+      "before": "Under `TESTS FOR TUBAL PATENCY`, the investigation of choice (`IOC`) is ____.",
+      "after": "Which investigation is the investigation of choice for assessing tubal patency?"
+    },
+    {
+      "index": 3148,
+      "source_question_id": "ch37-u1-q3",
+      "chapter": "Female Infertility: Part 2",
+      "unit": "Tubal causes, HSG and chromopertubation",
+      "before": "In the HSG flowchart, ____ is injected into the uterus, followed by ____ for assessment of ____.",
+      "after": "During hysterosalpingography (HSG), what is introduced into the uterus and what is assessed afterward?"
+    },
+    {
+      "index": 3150,
+      "source_question_id": "ch37-u1-q4",
+      "chapter": "Female Infertility: Part 2",
+      "unit": "Tubal causes, HSG and chromopertubation",
+      "before": "[Scenario] The HSG radiograph on scan 199 shows contrast outlining the triangular uterine cavity and dispersing freely from both distal tubal ends (`B/L spilling of dye`). What does this demonstrate?",
+      "after": "Hysterosalpingography shows contrast filling the uterine cavity and spilling freely from both fallopian tubes. What does this demonstrate?"
+    },
+    {
+      "index": 3169,
+      "source_question_id": "ch37-u2-q8a",
+      "chapter": "Female Infertility: Part 2",
+      "unit": "Unilateral, cornual and fimbrial block algorithms",
+      "before": "[Scenario] Compare the two HSG radiographs on the right of scan 200: the upper film fills only the triangular uterine cavity with abrupt cut-off at both uterine horns, while the lower film fills dilated clubbed distal tubes without spill. How are they captioned?",
+      "after": "Two HSG patterns are described: the first shows a triangular uterine cavity with abrupt cut-off at both cornua; the second shows dilated, clubbed distal tubes without contrast spill. Which diagnoses correspond to the two patterns?"
+    },
+    {
+      "index": 3216,
+      "source_question_id": "ch38-u1-q4a",
+      "chapter": "Male Infertility",
+      "unit": "Infertility definitions, evaluation and male causes",
+      "before": "Under `Causes` on scan 203, the handwritten figure printed beside `Female factors` is ____.",
+      "after": "What percentage range does this infertility breakdown assign to female factors?"
+    },
+    {
+      "index": 3220,
+      "source_question_id": "ch38-u1-q8",
+      "chapter": "Male Infertility",
+      "unit": "Infertility definitions, evaluation and male causes",
+      "before": "In the `Note` table, the `Fecundability` figure printed for the first cycle after marriage is ____, while the adjacent `Fecundity` cell prints ____.",
+      "after": "What first-cycle percentages are given for fecundability and live-birth fecundity, respectively?"
+    },
+    {
+      "index": 3221,
+      "source_question_id": "ch38-u1-q9",
+      "chapter": "Male Infertility",
+      "unit": "Infertility definitions, evaluation and male causes",
+      "before": "Source-check: the table lists fecundability `20%` and live-birth fecundity `50%` both `in the first cycle after marriage`. Why is this pair internally inconsistent?",
+      "after": "A table gives 20% fecundability and 50% live-birth fecundity in the same first cycle. Why is this pair internally inconsistent?"
+    },
+    {
+      "index": 3223,
+      "source_question_id": "ch38-u1-q11",
+      "chapter": "Male Infertility",
+      "unit": "Infertility definitions, evaluation and male causes",
+      "before": "Scan 203 writes luteal progesterone on cycle day ____ (whereas scan 194 wrote day 21); the underlying rule is sampling about ____ before expected menses.",
+      "after": "When should mid-luteal progesterone be measured, and how many days before the expected period is this usually?"
+    },
+    {
+      "index": 3295,
+      "source_question_id": "ch38-u4-q17",
+      "chapter": "Male Infertility",
+      "unit": "Levels of dysfunction and azoospermia algorithm",
+      "before": "Source-check: `1. Varicocele` is printed as the first item under `Obstructive azoospermia / Obstruction in sperm pathway` on scan 206. What medical clarification is essential?",
+      "after": "A classification places varicocele under obstructive azoospermia. What is the essential clinical correction?"
+    },
+    {
+      "index": 3321,
+      "source_question_id": "ch38-u6-q8",
+      "chapter": "Male Infertility",
+      "unit": "IUI indications, ART grouping and IVF outline",
+      "before": "Source-check: the second bullet in that `Note` reads `HCG is done before IUI to rule out tubal blockage`. What error in the handwritten note must be recognised?",
+      "after": "A note says, “HCG is done before IUI to rule out tubal blockage.” Which test is intended, and what does each test do?"
+    },
+    {
+      "index": 3330,
+      "source_question_id": "ch38-u7-q1a",
+      "chapter": "Male Infertility",
+      "unit": "IVF stimulation, laboratory stages and indications",
+      "before": "Source-check: the opening sub-bullets under `Controlled ovarian hyperstimulation` write `Success rate of IVF : 20–30%` and `multiple 2° oocytes → 2–3 embryo implantation`. What clinical caution applies to transferring 2–3 embryos?",
+      "after": "During IVF counselling, why should transfer of two or three embryos not be treated as a routine goal?"
+    },
+    {
+      "index": 3335,
+      "source_question_id": "ch38-u7-q6",
+      "chapter": "Male Infertility",
+      "unit": "IVF stimulation, laboratory stages and indications",
+      "before": "Source-check: scan 208 wrote `Ovulation occurs → Same day 2° Oocyte picked up` and scan 209 notes `Ovulation occurs 32–36 hrs after Inj. hCG`. How is oocyte retrieval actually timed clinically?",
+      "after": "After an hCG trigger for IVF, when is oocyte retrieval usually scheduled relative to expected ovulation?"
+    },
+    {
+      "index": 3380,
+      "source_question_id": "ch39-u1-q4",
+      "chapter": "Contraception: Part 1",
+      "unit": "Contraceptive mechanisms, DMPA and epilepsy",
+      "before": "Match rows 3 and 4 of the `Mechanism` table with their `Main mechanism`: 1) `Progesterone implant / Injection / Cerazette (Contains Desogestrel)` 2) `Cu IUCD` — A) Prevents fertilisation (Cu induces inflammatory reaction) B) Anovulation.",
+      "after": "Match each contraceptive method with its primary mechanism: 1) Desogestrel-containing implant, injection or pill 2) Copper intrauterine device — A) Prevents fertilisation through a copper-induced inflammatory response B) Suppresses ovulation."
+    },
+    {
+      "index": 3398,
+      "source_question_id": "ch39-u1-q20",
+      "chapter": "Contraception: Part 1",
+      "unit": "Contraceptive mechanisms, DMPA and epilepsy",
+      "before": "Source-check: the epilepsy box broadly states `Progesterone only contraceptive used` and `OCPs C/I (↓ efficacy of OCP's)` for patients on antiepileptics. What clinical qualification is required?",
+      "after": "A patient taking antiepileptic medication asks about contraception. Why is “use a progestin-only method” not sufficient advice?"
+    },
+    {
+      "index": 3401,
+      "source_question_id": "ch39-u2-q2",
+      "chapter": "Contraception: Part 1",
+      "unit": "OCP formulations, contraindications and cautions",
+      "before": "Source-check: under `Minimum possible dose : 10 mcg`, an arrow on scan 212 points to the printed text `α oesthin pill`. What does the scan show and what is the clinical clarification?",
+      "after": "A note pairs a 10-microgram minimum estrogen dose with the garbled pill name “α oesthin.” Which low-dose product was likely intended?"
+    },
+    {
+      "index": 3406,
+      "source_question_id": "ch39-u2-q6",
+      "chapter": "Contraception: Part 1",
+      "unit": "OCP formulations, contraindications and cautions",
+      "before": "Under `4th generation : Drospirenone`, its two pharmacological properties are ____ and ____, with the latter linked on the page to `____`.",
+      "after": "Drospirenone has which two pharmacological properties, and what effect is associated with its antimineralocorticoid action?"
+    },
+    {
+      "index": 3428,
+      "source_question_id": "ch39-u3-q7",
+      "chapter": "Contraception: Part 1",
+      "unit": "OCP consumption, regimens and missed-pill source algorithm",
+      "before": "Source-check: the second bullet under `21 Tab pack` writes `1 day of menstruation : Fresh pack started`. What safety clarification prevents contraception failure?",
+      "after": "For a 21-tablet combined oral-contraceptive pack, why should the next pack not be delayed until menstrual bleeding begins?"
+    },
+    {
+      "index": 3435,
+      "source_question_id": "ch39-u3-q14",
+      "chapter": "Contraception: Part 1",
+      "unit": "OCP consumption, regimens and missed-pill source algorithm",
+      "before": "Source-check: immediately below `Missed 1 or 2 pills` (no backup), the next heading reads `Missed ≥ 2 pills` (backup × 7 days). What internal inconsistency must be flagged?",
+      "after": "A missed-pill chart says backup is unnecessary after one or two missed pills but required after two or more. What inconsistency should be clarified?"
+    },
+    {
+      "index": 3474,
+      "source_question_id": "ch39-u5-q9",
+      "chapter": "Contraception: Part 1",
+      "unit": "IUCD contraindications, missing threads and pregnancy",
+      "before": "Source-check: the `Malpositioned` branch brackets `LUS` (lower uterine segment) and `Myometrium` with `nil intervention`. What clinical qualification is essential?",
+      "after": "An intrauterine device is described as lying in the lower uterine segment or embedded in the myometrium, with “no intervention.” Which clinical findings require individual assessment?"
+    },
+    {
+      "index": 3496,
+      "source_question_id": "ch39-u6-q15",
+      "chapter": "Contraception: Part 1",
+      "unit": "IUCD selection, infection and implant comparisons",
+      "before": "Source-check: the brace spanning `(3) Norplant` and `(4) Jadelle Norplant 2` prints `• Obsolete • LNG • Efficacy : 1 yr`. What error in that shared annotation must be recognised?",
+      "after": "A note groups Norplant and Jadelle with the statements “obsolete” and “effective for one year.” What correction is needed?"
+    },
+    {
+      "index": 3499,
+      "source_question_id": "ch39-u6-q17",
+      "chapter": "Contraception: Part 1",
+      "unit": "IUCD selection, infection and implant comparisons",
+      "before": "Source-check: the right-hand `Implanon` box writes `Releases : 60 mcg/day × 5 yrs` immediately above `Approved for : 3 yrs`. How should a learner reconcile these two lines?",
+      "after": "A note gives Implanon an initial release of about 60 micrograms per day for five years but separately states an approved duration of three years. How should these statements be reconciled?"
+    },
+    {
+      "index": 3568,
+      "source_question_id": "ch40-u4-q12",
+      "chapter": "Contraception: Part 2",
+      "unit": "Sterilisation routes, sutures, rings and historical Essure",
+      "before": "[Scenario] An operating-room instrument diagram shows two ring-handled shafts and zoomed tips carrying `(1)` or `(2)` silastic rings. How is it captioned on scan 219?",
+      "after": "Which instrument is used to apply silastic rings during laparoscopic tubal occlusion?"
+    },
+    {
+      "index": 3590,
+      "source_question_id": "ch40-u5-q9a",
+      "chapter": "Contraception: Part 2",
+      "unit": "Emergency contraception: mechanisms, timing and regimens",
+      "before": "Source-check: on scan 220, a right-hand bracket spanning `Cu-IUCD` and `Hormonal : Ulipristal` points to `• Prescription : Not required • Can be used multiple times • No teratogenicity`. What clarification is needed?",
+      "after": "A summary attributes “no prescription needed” and repeat use to both a copper IUCD and ulipristal. Which method do those features describe, and what caveat applies?"
+    },
+    {
+      "index": 3596,
+      "source_question_id": "ch40-u5-q17",
+      "chapter": "Contraception: Part 2",
+      "unit": "Emergency contraception: mechanisms, timing and regimens",
+      "before": "Source-check: the `Yuzpe method` bullet writes `100 mcg EE + 0.5mg Progesterone`. What hormonal clarification is needed?",
+      "after": "The Yuzpe regimen is described as ethinyl estradiol plus “progesterone.” Which progestogen is used in the standard regimen?"
+    },
+    {
+      "index": 3598,
+      "source_question_id": "ch40-u5-q19",
+      "chapter": "Contraception: Part 2",
+      "unit": "Emergency contraception: mechanisms, timing and regimens",
+      "before": "Source-check: under Yuzpe `↓ Dosing`, scan 220 prints `High dose : 4 pills → 12hrs later → 4 pills` and `Low dose : 2 pills → 12hrs later → 2 pills`. Why must this be flagged?",
+      "after": "A note reverses the pill counts for the high- and low-dose Yuzpe regimens. Which dosing sequence is correct?"
+    },
+    {
+      "index": 3615,
+      "source_question_id": "ch40-u6-q11",
+      "chapter": "Contraception: Part 2",
+      "unit": "Emergency options continued and postpartum contraception",
+      "before": "Source-check: at bottom-left of scan 221, `2. DMPA` literally prints `Leads to osteoporosis if given ≥ 4wks`. What must a learner conclude?",
+      "after": "A note claims DMPA causes osteoporosis if given after four weeks postpartum. What clinically relevant clarification should be made?"
+    },
+    {
+      "index": 3622,
+      "source_question_id": "ch40-u6-q18",
+      "chapter": "Contraception: Part 2",
+      "unit": "Emergency options continued and postpartum contraception",
+      "before": "Evaluate `Post-partum contraception` on scan 221: I) The `Rule of 3` (`3 weeks` / `3 months`) means no contraceptive method can ever be initiated on `Day-1 after delivery`. II) Scan 221 explicitly lists `Condoms`, `Centchroman`, `POPs` and `Progesterone implants` in `Day-1 after delivery` (plus `Postplacental` IUCD within 10 mins).",
+      "after": "Evaluate these statements about postpartum contraception: I) The “Rule of 3” means no method can be started on the first day after delivery. II) Condoms, Centchroman, progestin-only pills and implants may be started on day 1; a postplacental IUCD can be inserted within 10 minutes. Which statement or statements are correct?"
+    },
+    {
+      "index": 3635,
+      "source_question_id": "ch41-u1-q13",
+      "chapter": "Contraception: Images",
+      "unit": "Condoms, HWY and STI protection",
+      "before": "Source-check: the table says a female condom 'can be used twice'. What is the safest reading?",
+      "after": "A note says a female condom can be reused. What should be taught about condom use?"
+    },
+    {
+      "index": 3640,
+      "source_question_id": "ch41-u1-q18",
+      "chapter": "Contraception: Images",
+      "unit": "Condoms, HWY and STI protection",
+      "before": "Source-check: the male-condom 'made of' cell reads 'Polyurethane condom'. What caution applies?",
+      "after": "A table lists polyurethane as the material for a male condom. What caution should be applied to this statement?"
+    },
+    {
+      "index": 3646,
+      "source_question_id": "ch41-u2-q5",
+      "chapter": "Contraception: Images",
+      "unit": "Today sponge and diaphragm",
+      "before": "Source-check: the sponge bullet reads 'Chances of toxic shock syndrome: Nil'. What should a learner conclude?",
+      "after": "A note describes the risk of toxic shock syndrome with a contraceptive sponge as “nil.” What is the safest interpretation?"
+    },
+    {
+      "index": 3680,
+      "source_question_id": "ch41-u4-q10",
+      "chapter": "Contraception: Images",
+      "unit": "Multiload 375 and Mirena (LNG 20)",
+      "before": "Source-check: the Mirena bullet says 'Not used as emergency contraception'. What is the best reading?",
+      "after": "A note says a levonorgestrel intrauterine system is not used for emergency contraception. How should this statement be interpreted in light of evolving guidance?"
+    },
+    {
+      "index": 3697,
+      "source_question_id": "ch41-u5-q14",
+      "chapter": "Contraception: Images",
+      "unit": "Mirena effects, Gynefix, implants, LARC and Essure",
+      "before": "The source's LARC group consists of implants, IUCD and ____.",
+      "after": "Long-acting reversible contraception (LARC) includes implants, intrauterine devices and which other method?"
+    },
+    {
+      "index": 3698,
+      "source_question_id": "ch41-u5-q15",
+      "chapter": "Contraception: Images",
+      "unit": "Mirena effects, Gynefix, implants, LARC and Essure",
+      "before": "Source-check: Nexplanon is listed with both 'Barium sulfate in stem' and 'Not radiopaque'. What is the safest interpretation?",
+      "after": "A product note describes Nexplanon as containing barium sulfate but also calls it non-radiopaque. What is the inconsistency?"
+    },
+    {
+      "index": 3705,
+      "source_question_id": "ch41-u5-q22",
+      "chapter": "Contraception: Images",
+      "unit": "Mirena effects, Gynefix, implants, LARC and Essure",
+      "before": "Source-check: a learner wants to recommend Essure today. What is the appropriate response?",
+      "after": "A patient asks to use Essure for permanent contraception today. What is the appropriate response?"
+    },
+    {
+      "index": 3721,
+      "source_question_id": "ch41-u6-q16",
+      "chapter": "Contraception: Images",
+      "unit": "Laparoscopic ligation, mini lap, Pomeroy and Parkland",
+      "before": "Babcock's forceps and a window made in the mesentery are figure labels for the ____ technique.",
+      "after": "Which tubal-ligation technique uses Babcock forceps and a window in the mesosalpinx?"
+    },
+    {
+      "index": 3738,
+      "source_question_id": "ch41-u7-q15",
+      "chapter": "Contraception: Images",
+      "unit": "Irving, Uchida, Madlener, Kroener and outcome rankings",
+      "before": "Source-check: the two ranking lines mix method names and clip/ring devices. What should a learner do?",
+      "after": "Two contraceptive rankings mix methods with clip and ring devices. How should these qualitative rankings be interpreted?"
+    },
+    {
+      "index": 3751,
+      "source_question_id": "ch42-u1-q13",
+      "chapter": "Endometrial Hyperplasia",
+      "unit": "Overview of EH, investigations and the AUB-M label",
+      "before": "A student reads 'Suspect EH, take EB' and concludes EB is the definitive gold-standard test. What is the source's actual hierarchy?",
+      "after": "A patient is suspected of endometrial hyperplasia (EH). How do endometrial biopsy, transvaginal ultrasound and fluid-contrast hysteroscopy with biopsy differ in their diagnostic roles?"
+    },
+    {
+      "index": 3768,
+      "source_question_id": "ch42-u2-q17",
+      "chapter": "Endometrial Hyperplasia",
+      "unit": "Endometrial sampling and its age-based indications",
+      "before": "Source-check: a 42-year-old with AUB and a normal USG is in the perimenopausal column. What does the source advise?",
+      "after": "A 42-year-old perimenopausal patient has abnormal uterine bleeding and a normal ultrasound. What endometrial assessment is recommended in this scenario?"
+    },
+    {
+      "index": 3817,
+      "source_question_id": "ch42-u6-q13",
+      "chapter": "Endometrial Hyperplasia",
+      "unit": "EH with atypia and indications for FC plus hysteroscopy",
+      "before": "Source-check: a learner reads 'TAH -> uterus + cervix' and concludes removing the cervix is always optional. What is the source's definition?",
+      "after": "A note defines total abdominal hysterectomy (TAH) as removal of the uterus and cervix. Does this procedure leave the cervix in place?"
+    },
+    {
+      "index": 3820,
+      "source_question_id": "ch43-u1-q3",
+      "chapter": "Endometrial Cancer",
+      "unit": "Associated factors, protective factors and familial syndromes",
+      "before": "Among the risk factors, ____ is marked m/c (most common).",
+      "after": "Among the following endometrial-cancer risk factors, which is identified as the most common?"
+    },
+    {
+      "index": 3821,
+      "source_question_id": "ch43-u1-q4",
+      "chapter": "Endometrial Cancer",
+      "unit": "Associated factors, protective factors and familial syndromes",
+      "before": "Which is NOT in the source's endometrial-cancer risk list?",
+      "after": "Which is NOT a recognised risk factor for endometrial cancer?"
+    },
+    {
+      "index": 3825,
+      "source_question_id": "ch43-u1-q8",
+      "chapter": "Endometrial Cancer",
+      "unit": "Associated factors, protective factors and familial syndromes",
+      "before": "Source-check: the tamoxifen bullet adds a 'time between tamoxifen and pregnancy' of min 2 months, ideal 3 months. What is the safest reading?",
+      "after": "A note gives a minimum two-month and ideal three-month interval between tamoxifen and pregnancy. How should this interval guide care planning?"
+    },
+    {
+      "index": 3845,
+      "source_question_id": "ch43-u2-q12",
+      "chapter": "Endometrial Cancer",
+      "unit": "Familial syndromes, screening and histopathologic types",
+      "before": "Source-check: the sheet offers risk-reducing TAH+BSO at 'completed family by 40 years'. What is the appropriate caution?",
+      "after": "A note suggests risk-reducing TAH and BSO after family completion by age 40. What clinical and ethical considerations must guide this decision?"
+    },
+    {
+      "index": 3885,
+      "source_question_id": "ch43-u5-q9",
+      "chapter": "Endometrial Cancer",
+      "unit": "Diagnostic algorithm",
+      "before": "Source-check: the EH overview also said FC+hysteroscopy is gold standard, but called TVS first and EB the IOC. What consistent reading emerges?",
+      "after": "How do transvaginal ultrasound, endometrial biopsy and fluid-contrast hysteroscopy with biopsy differ in their roles when assessing endometrial hyperplasia?"
+    },
+    {
+      "index": 3936,
+      "source_question_id": "ch43-u8-q13",
+      "chapter": "Endometrial Cancer",
+      "unit": "Post-op management and postmenopausal bleeding",
+      "before": "Source-check: the causes list says polyp is m/c but also adds 'Cancer cervix: m/c cause of PMB in India'. What is the best reading?",
+      "after": "A list calls endometrial polyp the most common cause of postmenopausal bleeding, but also says cervical cancer is most common in India. How should these claims be reconciled?"
+    },
+    {
+      "index": 3939,
+      "source_question_id": "ch43-u8-q16",
+      "chapter": "Endometrial Cancer",
+      "unit": "Post-op management and postmenopausal bleeding",
+      "before": "Which is NOT in the source's list of PMB causes?",
+      "after": "Which is NOT a cause of postmenopausal bleeding?"
+    },
+    {
+      "index": 3947,
+      "source_question_id": "ch44-u1-q8",
+      "chapter": "CIN: Part 1",
+      "unit": "Anatomy of the cervix and pubertal vaginal acidity",
+      "before": "The circular figure labels the squamocolumnar epithelium as the ____ zone.",
+      "after": "The region around the squamocolumnar junction, where cervical epithelia meet, is called the ____ zone."
+    },
+    {
+      "index": 4016,
+      "source_question_id": "ch44-u6-q15",
+      "chapter": "CIN: Part 1",
+      "unit": "Pap smear procedure, liquid-based cytology and Bethesda counts",
+      "before": "Source-check: a student claims liquid-based cytology is much more sensitive than conventional Pap. Which source line matters?",
+      "after": "Is liquid-based cytology more sensitive than conventional Pap testing in the comparison used here?"
+    },
+    {
+      "index": 4030,
+      "source_question_id": "ch44-u7-q12",
+      "chapter": "CIN: Part 1",
+      "unit": "Risk factors for cancer cervix",
+      "before": "A student assumes cervical cancer is strongly inherited because it clusters in families. Which source line corrects this?",
+      "after": "A student assumes cervical cancer is strongly inherited because it can cluster in families. Which risk factor is the main established cause?"
+    },
+    {
+      "index": 4039,
+      "source_question_id": "ch44-u8-q8",
+      "chapter": "CIN: Part 1",
+      "unit": "HPV biology, oncogenes and low-risk disease",
+      "before": "Source-check: the sheet says 'E2 protein -> upregulate E6, E7'. What is the safest interpretation?",
+      "after": "A note says HPV E2 protein upregulates E6 and E7. Why should this be treated as an oversimplification?"
+    },
+    {
+      "index": 4060,
+      "source_question_id": "ch44-u9-q10",
+      "chapter": "CIN: Part 1",
+      "unit": "Prevention, WHO 2030 goals and screening methods",
+      "before": "Source-check: the sheet calls Pap smear 'most specific' but writes '55% sensitivity' in brackets. What should a learner note?",
+      "after": "A note labels Pap smear “most specific” but gives “55% sensitivity.” What terminology error should be identified?"
+    },
+    {
+      "index": 4093,
+      "source_question_id": "ch44-u11-q10",
+      "chapter": "CIN: Part 1",
+      "unit": "HPV DNA testing, VIA/VILI inference and ectropion",
+      "before": "In the source's VIA inference, a WHITE area maps to ____.",
+      "after": "On visual inspection with acetic acid (VIA), what does a white area indicate?"
+    },
+    {
+      "index": 4106,
+      "source_question_id": "ch44-u12-q4",
+      "chapter": "CIN: Part 1",
+      "unit": "ACOG screening intervals and HPV vaccines",
+      "before": "Source-check: the ACOG flow writes 'Repeat 5 yearly' between 21 and 30 years, then co-testing every 5 years. What is the safest reading?",
+      "after": "A screening chart gives a five-year repeat-Pap interval between ages 21 and 30, followed by co-testing every five years. How should a learner treat this interval?"
+    },
+    {
+      "index": 4136,
+      "source_question_id": "ch44-u13-q15",
+      "chapter": "CIN: Part 1",
+      "unit": "WHO SAGE doses, eligibility and vaccine schedule",
+      "before": "Source-check: the page has both a WHO SAGE dose table and an 'old' schedule. What should a learner do with the conflicting counts?",
+      "after": "A vaccination reference includes both a WHO SAGE dose table and an older schedule. How should the differing dose counts be handled?"
+    },
+    {
+      "index": 4172,
+      "source_question_id": "ch45-u5-q4",
+      "chapter": "CIN: Part 2",
+      "unit": "Abnormal Pap Smear Workup Algorithm",
+      "before": "The instrument photographed and captioned on page 239 is the:",
+      "after": "Which instrument provides magnified visualisation of the cervix during evaluation of an abnormal screening result?"
+    },
+    {
+      "index": 4237,
+      "source_question_id": "ch45-u13-q11",
+      "chapter": "CIN: Part 2",
+      "unit": "LLETZ / LEEP",
+      "before": "The figure captioned on page 241 with panels A to F shows:",
+      "after": "Which procedure excises the cervical transformation zone using a large loop electrode?"
+    },
+    {
+      "index": 4474,
+      "source_question_id": "ch47-u5-q3",
+      "chapter": "Ovarian Cancer: Part 1",
+      "unit": "Ultrasound Features Suggestive of Ovarian Malignancy",
+      "before": "The upper left ultrasound on page 250 is captioned:",
+      "after": "An ovarian cystic mass has a papillary projection into its lumen on ultrasound. What is this feature called?"
+    },
+    {
+      "index": 4476,
+      "source_question_id": "ch47-u5-q5",
+      "chapter": "Ovarian Cancer: Part 1",
+      "unit": "Ultrasound Features Suggestive of Ovarian Malignancy",
+      "before": "Match each printed malignancy sign with its caption position in the four-panel strip - 1) First 2) Second 3) Third 4) Fourth ... A) Papillary projections B) Thick >3 mm septations C) Frank solid components D) Mural nodularity ... choose:",
+      "after": "Match each position in the four-panel ultrasound series of ovarian-malignancy features with the finding shown: 1) First panel 2) Second panel 3) Third panel 4) Fourth panel — A) Papillary projections B) Thick septations greater than 3 mm C) Frank solid components D) Mural nodularity."
+    },
+    {
+      "index": 4653,
+      "source_question_id": "ch47-u29-q9",
+      "chapter": "Ovarian Cancer: Part 1",
+      "unit": "Dermoid Cyst Features and Malignancy",
+      "before": "The gross specimen figure on page 255 shows which two contents of a dermoid cyst?",
+      "after": "Which two characteristic contents may be visible in a gross specimen of an ovarian dermoid cyst?"
+    },
+    {
+      "index": 4672,
+      "source_question_id": "ch47-u32-q9",
+      "chapter": "Ovarian Cancer: Part 1",
+      "unit": "Dysgerminoma",
+      "before": "The two figures on page 256 are captioned:",
+      "after": "Which ovarian germ-cell tumour is represented by paired gross and histopathology images?"
+    },
+    {
+      "index": 4748,
+      "source_question_id": "ch48-u9-q5",
+      "chapter": "Ovarian Cancer: Part 2",
+      "unit": "Complete Coverage: Book p258 review",
+      "before": "Match each figure or photograph on pages 257-260 with its caption subject - 1) Call Exner body micrograph 2) Krukenberg gross and micrograph 3) Signet ring cell label ... A) Mucin filled cytoplasm pushing nucleus aside B) Central acidophilic material with follicle-like cells C) Symmetric bilateral ovarian enlargement ... choose:",
+      "after": "Match each ovarian-tumour feature with its description: 1) Call–Exner body 2) Krukenberg tumour 3) Signet-ring cell — A) Mucin pushes the nucleus to the side B) Central acidophilic material surrounded by follicle-like cells C) Symmetric bilateral ovarian enlargement."
+    },
+    {
+      "index": 4843,
+      "source_question_id": "ch49-u3-q5",
+      "chapter": "Gynaecology: Miscellaneous Topics",
+      "unit": "Management: Bursch Colposuspension",
+      "before": "The figure labels on page 261 for the Bursch procedure include which three structures?",
+      "after": "During Burch colposuspension, which three pelvic landmarks are used to anchor the supporting sutures?"
+    },
+    {
+      "index": 4853,
+      "source_question_id": "ch49-u4-q7",
+      "chapter": "Gynaecology: Miscellaneous Topics",
+      "unit": "Management: TOT and TVT",
+      "before": "The TOT/TVT figure on page 261 labels which pelvic spaces and foramen?",
+      "after": "Which anatomical routes are used by the retropubic TVT and transobturator TOT procedures, respectively?"
+    },
+    {
+      "index": 4908,
+      "source_question_id": "ch49-u10-q9",
+      "chapter": "Gynaecology: Miscellaneous Topics",
+      "unit": "Pathophysiology and Monitoring",
+      "before": "The ultrasound image on page 264 is captioned:",
+      "after": "During ovarian stimulation, ultrasound shows multiple enlarged follicles. Which finding best describes this appearance?"
+    },
+    {
+      "index": 4941,
+      "source_question_id": "ch49-u14-q8",
+      "chapter": "Gynaecology: Miscellaneous Topics",
+      "unit": "Prevention and Ideal hCG Conditions",
+      "before": "The note at the foot of page 264 prints the amount of E2 released per follicle as:",
+      "after": "In the ovarian-stimulation estimate used here, how much estradiol (E2) is released per mature follicle?"
+    }
+  ]
+}

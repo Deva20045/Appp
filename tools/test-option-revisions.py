@@ -8,9 +8,15 @@ from pathlib import Path
 root = Path(__file__).resolve().parent
 manifest = json.loads((root / 'option-revisions.json').read_text())
 raw = (root / 'bank.json').read_bytes()
-assert hashlib.sha256(raw).hexdigest() == manifest['revised_bank_sha256']
 bank = json.loads(raw)
 original = copy.deepcopy(bank)
+gyne_manifest = json.loads((root / 'gyne-question-revisions.json').read_text())
+assert hashlib.sha256(raw).hexdigest() == gyne_manifest['revised_bank_sha256']
+assert gyne_manifest['counts']['gyne_questions_before'] == gyne_manifest['counts']['gyne_questions_after'] == len(bank['gyne']['q']) == 4947
+for record in gyne_manifest['changes']:
+    i = record['index']
+    assert bank['gyne']['q'][i][0] == record['after']
+    original['gyne']['q'][i][0] = record['before']
 seen = set()
 shortened = stem_changes = before_longest = after_longest = 0
 before_chars = after_chars = 0

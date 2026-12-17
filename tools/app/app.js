@@ -537,12 +537,14 @@ function go(view, replace){ if(replace) nav[nav.length-1] = view; else nav.push(
 function back(){ if(editDraft){closeQuestionEditor(false);return;} if(nav.length>1){ nav.pop(); render(); } }
 function setTab(t){
   tab = t; sheetOpen = false; noteOpen = false;
-  nav = [{v: t==='subjects' ? 'home' : t==='review' ? 'review' : t==='test' ? 'test' : 'search'}];
+  nav = [{v: t==='subjects' ? 'home' : t==='review' ? 'review' : t==='progress' ? 'progress' : 'test'}];
   render();
 }
+function searchBtn(){ return '<button class="gearbtn" data-search-open aria-label="Search" title="Search">' + '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 4.2 4.2"/></svg></button>'; }
 function headerBrand(){
   return '<div class="brand"><div class="brandrow"><span style="flex:1">'
     + '<h1 class="word">PULSE</h1><div class="tag">line-by-time mastery</div></span>'
+    + searchBtn()
     + themeBtn()
     + '<button class="gearbtn" data-gear aria-label="Settings">'
     + '<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 00.3 1.9l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-2.9 1.2v.2a2 2 0 11-4 0v-.1a1.7 1.7 0 00-2.9-1.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1A1.7 1.7 0 003.4 15a2 2 0 010-4h.1A1.7 1.7 0 004.7 8.1l-.1-.1a2 2 0 112.8-2.8l.1.1A1.7 1.7 0 0010.4 4.2V4a2 2 0 114 0v.2a1.7 1.7 0 002.9 1.2l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 001.2 2.9h.2a2 2 0 010 4h-.2a1.7 1.7 0 00-1.9 1.9z"/></svg></button>'
@@ -564,6 +566,7 @@ function headerBar(title){
     + '<button class="backbtn on" id="navBack" aria-label="Back">'
     + '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>'
     + '<span class="bartitle">'+esc(title)+'</span>'
+    + searchBtn()
     + themeBtn()
     + '<button class="gearbtn" data-gear aria-label="Settings">'
     + '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 00.3 1.9l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-2.9 1.2v.2a2 2 0 11-4 0v-.1a1.7 1.7 0 00-2.9-1.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1A1.7 1.7 0 003.4 15a2 2 0 010-4h.1A1.7 1.7 0 004.7 8.1l-.1-.1a2 2 0 112.8-2.8l.1.1A1.7 1.7 0 0010.4 4.2V4a2 2 0 114 0v.2a1.7 1.7 0 002.9 1.2l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 001.2 2.9h.2a2 2 0 010 4h-.2a1.7 1.7 0 00-1.9 1.9z"/></svg></button>'
@@ -572,7 +575,7 @@ function headerBar(title){
 function render(){
   const v = cur();
   const sv = viewSubjectId(v) ? subjectById(viewSubjectId(v)) : null;
-  if (v.v==='home' || v.v==='review' || v.v==='test' || v.v==='search' && nav.length===1) elTop.innerHTML = headerBrand();
+  if (v.v==='home' || v.v==='review' || v.v==='progress' || v.v==='test' || v.v==='search' && nav.length===1) elTop.innerHTML = headerBrand();
   else elTop.innerHTML = headerBar(
       v.v==='vols' ? v.fam
     : v.v==='chapters' ? sv.name
@@ -581,7 +584,7 @@ function render(){
     : v.v==='cards'   ? (cardRun ? cardRun.title : 'Flashcards')
     : v.v==='cardsdone' ? (cardRun ? cardRun.title : 'Flashcards')
     : v.v==='results' ? 'Results'
-    : v.v==='search' ? 'Search' : (sv ? sv.name : 'PULSE'));
+    : v.v==='search' ? 'Search' : v.v==='progress' ? 'Progress' : (sv ? sv.name : 'PULSE'));
   elTop.className = (v.v==='home' ? '' : 'bar');
 
   const html =
@@ -593,6 +596,7 @@ function render(){
     : v.v==='quiz'     ? viewQuiz()
     : v.v==='results'  ? viewResults()
     : v.v==='review'   ? viewReview()
+    : v.v==='progress' ? viewProgress()
     : v.v==='revsub'   ? viewRevSub(sv)
     : v.v==='test'     ? viewTest()
     : v.v==='cards'    ? viewCards()
@@ -1419,22 +1423,28 @@ function viewReview(){
             + '<button class="del" data-note-del="'+k+'" aria-label="Delete note">\u00d7</button></div>';
         }).join('')+'</div>'
       : '<div class="note">Write a note on any question while solving \u2014 it shows up here and inside your backup file.</div>')
-    + '<div class="sechead"><i style="background:var(--green)"></i><h2>Activity</h2><em>last 14 weeks</em></div>'
-    + '<div class="toolrow" style="margin-top:0">'
-      + '<div class="tool"><span class="big">'+focusToday()+' min</span><b>Focus today</b><span>'+focusTotal()+' min all time</span></div>'
-      + '<div class="tool"><span class="big">'+(paceLabel()||'\u2014')+'</span><b>Your pace</b><span>across '+num((S.pace||{}).n||0)+' answers</span></div>'
-    + '</div>'
-    + heatmapHtml()
-    + '<div class="sechead"><i style="background:var(--olive)"></i><h2>Accuracy by subject</h2><em>tap to drill</em></div>'
-    + (accuracyRows().length ? '<div class="list">'+accuracyRows().map(r=>
-        '<button class="accrow" data-drill="'+r.s.id+'" style="cursor:pointer;font-family:inherit;text-align:left;width:100%;border:1px solid var(--line)">'
-        + '<b>'+r.s.em+' '+esc(r.s.name)+'</b>'
-        + '<span class="track"><i style="width:'+r.pct.toFixed(1)+'%;background:'+(r.pct>=70?'var(--green)':r.pct>=45?'var(--a1)':'var(--red)')+'"></i></span>'
-        + '<em>'+r.pct+'%</em></button>').join('')+'</div>'
-      : '<div class="note">Answer a few questions and your accuracy per subject shows up here.</div>')
     + '<div class="note">How revision works: every answered question is scheduled on an expanding interval — the four buttons under each answer set when you will see it again (Again → 10 min, Good → next step, Easy → skip ahead). Wrong answers are also collected under Mistakes until you clear them.</div>'
   + '</div>';
 }
+function viewProgress(){
+  const done=Object.keys(S.done).length, total=totQs(), pct=total?Math.round(done*100/total):0;
+  const today=(S.log&&S.log[dayKey()])||{a:0,c:0};
+  const goal=prefs().goal||50, goalPct=Math.min(100,Math.round(100*(today.a||0)/goal));
+  const rows=accuracyRows();
+  return '<div class="view">'
+    + '<div class="duecard"><div class="k">YOUR LEARNING</div><h3>Progress overview</h3>'
+    + '<div class="row"><div><b>'+num(done)+'</b><span>Mastered</span></div><div><b>'+pct+'%</b><span>Bank covered</span></div><div><b>'+num(S.xp||0)+'</b><span>XP earned</span></div><div><b>'+num(S.streak||0)+'</b><span>Day streak</span></div></div>'
+    + '<div class="goal"><div class="top"><b>Today’s goal</b><span>'+(today.a||0)+' / '+goal+' questions · '+((today.a||0)?Math.round(100*(today.c||0)/(today.a||1))+'% correct':'start today')+'</span></div><div class="gb"><i style="width:'+goalPct+'%"></i></div></div></div>'
+    + '<div class="sechead"><i style="background:var(--green)"></i><h2>Study activity</h2><em>last 14 weeks</em></div>'
+    + heatmapHtml()
+    + '<div class="sechead"><i style="background:var(--olive)"></i><h2>Accuracy by subject</h2><em>tap to practise</em></div>'
+    + (rows.length?'<div class="list">'+rows.map(r=>'<button class="accrow" data-drill="'+r.s.id+'" style="cursor:pointer;font-family:inherit;text-align:left;width:100%;border:1px solid var(--line)"><b>'+r.s.em+' '+esc(r.s.name)+'</b><span class="track"><i style="width:'+r.pct.toFixed(1)+'%;background:'+(r.pct>=70?'var(--green)':r.pct>=45?'var(--a1)':'var(--red)')+'"></i></span><em>'+r.pct+'%</em></button>').join('')+'</div>':'<div class="note">Answer a few questions and your accuracy by subject will appear here.</div>')
+    + '<div class="sechead"><i style="background:var(--accent)"></i><h2>Study rhythm</h2></div>'
+    + '<div class="toolrow"><div class="tool"><span class="big">'+focusToday()+' min</span><b>Focus today</b><span>'+focusTotal()+' min all time</span></div><div class="tool"><span class="big">'+(paceLabel()||'—')+'</span><b>Your pace</b><span>across '+num((S.pace||{}).n||0)+' answers</span></div></div>'
+    + '<div class="note">Progress is saved on this device. Keep studying regularly and use Review for due questions, mistakes and starred items.</div>'
+  + '</div>';
+}
+
 function viewRevSub(s){
   const due = dueKeys().filter(k=>k.indexOf(s.id+'#')===0);
   const wrongs = Object.keys(S.wrong).filter(k=>k.indexOf(s.id+'#')===0);
@@ -1872,6 +1882,7 @@ document.addEventListener('click', e=>{
     if(run && run.mode==='test' && !run.done && !confirm('Editing reveals the answer key. Continue editing this mock-test question?'))return;
     openQuestionEditor(eq.dataset.editQuestion);return;
   }
+  if (t.closest('[data-search-open]')){ tab='subjects'; nav=[{v:'search',q:''}]; render(); setTimeout(()=>{const x=document.getElementById('sq');if(x)x.focus();},0); return; }
   if (t.closest('[data-gear]')){ sheetOpen = true; render(); return; }
   if (t.closest('[data-theme-toggle]')){
     const d = isDark(); setPref('theme', d ? 'light' : 'dark');
