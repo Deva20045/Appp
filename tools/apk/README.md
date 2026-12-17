@@ -7,7 +7,7 @@ only in the Android app's Settings. When signed in and online, the native Fireba
 SDK syncs the user's progress to Firestore. The WebView itself remains network
 blocked.
 
-Package: `com.deva20045.pulsembbs` · current source release: **1.8 / versionCode 9**.
+Package: `com.deva20045.pulsembbs` · current source release: **1.9 / versionCode 10**.
 The app requests `INTERNET` only for native Firebase Authentication/Firestore,
 plus the existing `VIBRATE` and `ACCESS_NETWORK_STATE` permissions.
 
@@ -40,8 +40,9 @@ account-restricted cloud storage, not end-to-end encryption.
 
 Progress stays local unless the user signs in. On first sign-in, an empty cloud is
 initialized from the current device; an empty new device restores the cloud copy.
-If both copies changed independently, the app asks whether to use the cloud copy or
-replace it with this device's copy—there is no silent overwrite. Later edits sync
+When combining cloud and device copies, the app keeps completed units and
+flashcards from both, including the best recorded unit score. If both copies
+changed independently, it asks which copy to use for other study data. Later edits sync
 after a short debounce; **Sync now** is available in Settings. Cloud payloads are
 gzipped and fingerprinted. A failed/offline sync never blocks studying or changes
 the local backup. A cloud payload too large for one Firestore document is rejected
@@ -72,8 +73,8 @@ cd tools/apk
 ./build.sh
 ```
 
-The output is `PULSE-MBBS-offline.apk` in the repository root. It is version 1.8 /
-code 9, so it upgrades earlier versions in place when signed with the original key. The source
+The output is `PULSE-MBBS-offline.apk` in the repository root. It is version 1.9 /
+code 10, so it upgrades earlier versions in place when signed with the original key. The source
 manifest and the build use the same version.
 
 ## Progress backups

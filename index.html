@@ -771,19 +771,19 @@ function localCloudFingerprint(json){
     ? String(window.PulseAndroid.progressFingerprint(json)) : ''; }catch(e){ return ''; }
 }
 function cloudFpKey(uid){ return CLOUD_FP_PREFIX + String(uid||''); }
-function uploadCloudState(force){
+function uploadCloudState(expectedOverride){
   if(!nativeCloudAvailable() || !cloudUser || cloudApplying) return;
   const json=JSON.stringify(S), fp=localCloudFingerprint(json);
   if(!fp){ setCloudStatus('error','Could not prepare a sync fingerprint.'); return; }
-  const expected=force ? '' : (localStorage.getItem(cloudFpKey(cloudUser.uid))||'');
+  const expected=expectedOverride ?? (localStorage.getItem(cloudFpKey(cloudUser.uid))||'');
   setCloudStatus('syncing', 'Saving this device to your Google account…');
-  try{ window.PulseAndroid.saveCloudProgress(json,fp,expected,!!force); }
+  try{ window.PulseAndroid.saveCloudProgress(json,fp,expected,false); }
   catch(e){ setCloudStatus('error','Could not start cloud sync. Your on-device progress is safe.'); }
 }
 function queueCloudSave(){
   if(!nativeCloudAvailable() || !cloudUser || cloudConflict || cloudApplying) return;
   clearTimeout(cloudSaveTimer);
-  cloudSaveTimer=setTimeout(()=>uploadCloudState(false),1300);
+  cloudSaveTimer=setTimeout(()=>{ if(!cloudConflict) uploadCloudState(); },1300);
 }
 function parseCloudProgress(json){
   const state=JSON.parse(json);
@@ -798,24 +798,49 @@ function cloudFingerprintMatches(json, fingerprint){
   const actual=localCloudFingerprint(json);
   return !!actual && actual===fingerprint;
 }
-function applyCloudProgress(json, fingerprint){
+// Completions are earned, not deleted by another device's older snapshot.
+function mergeCloudCompletions(preferred, other){
+  const merged={...preferred};
+  for(const field of ['done','cardsDone']){
+    const records={...preferred[field]};
+    for(const [key, record] of Object.entries(other[field]||{})){
+      const current=Object.prototype.hasOwnProperty.call(records,key) ? records[key] : null;
+      if(record && (!current || (field==='done' && (record.r||0)>(current.r||0)))){
+        Object.defineProperty(records,key,{value:record,enumerable:true,writable:true,configurable:true});
+      }
+    }
+    if(field==='done' || preferred[field] || Object.keys(records).length) merged[field]=records;
+  }
+  return merged;
+}
+function applyCloudProgress(json, fingerprint, keepDevice=false){
   if(!cloudUser) return;
+  let remote;
   try{
-    parseCloudProgress(json);
+    remote=parseCloudProgress(json);
     if(!cloudFingerprintMatches(json,fingerprint)) throw new Error('fingerprint');
   }catch(e){ setCloudStatus('error','Cloud backup could not be verified. Your on-device progress is safe; no cloud data was applied.'); return; }
+  const merged=keepDevice ? mergeCloudCompletions(S,remote) : mergeCloudCompletions(remote,S);
+  const mergedJson=JSON.stringify(merged);
   const keepSheet=sheetOpen;
+  clearTimeout(cloudSaveTimer);
   cloudConflict=null; cloudApplying=true;
-  try{ importProgressJson(json); }
-  finally{ cloudApplying=false; sheetOpen=keepSheet; }
-  if(fingerprint){ try{ localStorage.setItem(cloudFpKey(cloudUser.uid),fingerprint); }catch(e){} }
-  setCloudStatus('synced','This device matches your Google-account backup.');
+  try{
+    if(keepDevice){ S=merged; save(); }
+    else importProgressJson(mergedJson);
+  }finally{ cloudApplying=false; sheetOpen=keepSheet; }
+  // Compare-and-set against the snapshot we actually merged, never force overwrite.
+  if(mergedJson!==json) uploadCloudState(fingerprint);
+  else{
+    try{ localStorage.setItem(cloudFpKey(cloudUser.uid),fingerprint); }catch(e){}
+    setCloudStatus('synced','This device matches your Google-account backup.');
+  }
 }
 function resolveCloudLoad(json, fingerprint){
   if(!cloudUser) return;
   if(!json && !fingerprint){
     cloudConflict=null;
-    uploadCloudState(false);
+    uploadCloudState();
     return;
   }
   try{
@@ -831,9 +856,9 @@ function resolveCloudLoad(json, fingerprint){
     cloudConflict=null; setCloudStatus('synced','This device matches your Google-account backup.'); return;
   }
   if(lastFp && localFp===lastFp){ applyCloudProgress(json,fingerprint); return; }
-  if(lastFp && fingerprint===lastFp){ uploadCloudState(false); return; }
+  if(lastFp && fingerprint===lastFp){ uploadCloudState(); return; }
   cloudConflict={json:json,fingerprint:fingerprint};
-  setCloudStatus('conflict','Both this device and your cloud account have different progress. Choose which copy to keep.');
+  setCloudStatus('conflict','Completed units and flashcards from both devices will be kept. Choose which copy to use for other study data.');
 }
 function cloudAccountMarkup(){
   if(!nativeCloudAvailable()) return '';
@@ -851,8 +876,8 @@ function cloudAccountMarkup(){
       +(cloudUser.email?'<span>'+esc(cloudUser.email)+'</span>':'')+'</div>'
       + '<div class="note cloud-status" role="status">'+esc(statusText)+'</div>';
     if(cloudConflict){
-      html+='<div class="btns"><button class="btn full" data-cloud-use>Use cloud progress on this device</button>'
-        + '<button class="btn ghost full" data-cloud-keep>Replace cloud with this device</button></div>';
+      html+='<div class="btns"><button class="btn full" data-cloud-use>Use cloud copy for other data</button>'
+        + '<button class="btn ghost full" data-cloud-keep>Use this device for other data</button></div>';
     }else{
       html+='<div class="btns"><button class="btn full" data-cloud-sync>Sync now</button>'
         + '<button class="btn ghost full" data-google-signout>Sign out</button></div>';
@@ -2487,12 +2512,15 @@ document.addEventListener('click', e=>{
     if(nativeCloudAvailable()) window.PulseAndroid.signOutGoogle();
     return;
   }
-  if (t.closest('[data-cloud-sync]')){ uploadCloudState(false); return; }
+  if (t.closest('[data-cloud-sync]')){ uploadCloudState(); return; }
   if (t.closest('[data-cloud-use]')){
     if(cloudConflict) applyCloudProgress(cloudConflict.json,cloudConflict.fingerprint);
     return;
   }
-  if (t.closest('[data-cloud-keep]')){ uploadCloudState(true); return; }
+  if (t.closest('[data-cloud-keep]')){
+    if(cloudConflict) applyCloudProgress(cloudConflict.json,cloudConflict.fingerprint,true);
+    return;
+  }
   if (t.closest('[data-export]')){ exportProgress(); return; }
   if (t.closest('[data-import-file]')){
     if (window.PulseAndroid && window.PulseAndroid.pickProgressFile){ window.PulseAndroid.pickProgressFile(); }
