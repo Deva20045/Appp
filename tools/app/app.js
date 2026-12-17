@@ -173,6 +173,10 @@ function nativeCloudAvailable(){ return !!(window.PulseAndroid && typeof window.
   && typeof window.PulseAndroid.loadCloudProgress==='function' && typeof window.PulseAndroid.saveCloudProgress==='function'); }
 function setCloudStatus(status, detail){
   cloudStatus=status; cloudStatusDetail=detail||'';
+  if(cloudRefreshFeedback && ['synced','error','conflict'].includes(status)){
+    cloudRefreshFeedback=false; toast(detail);
+    if(status==='conflict') sheetOpen=true;
+  }
   if(sheetOpen) render();
 }
 let cloudStatusDetail='';
@@ -197,10 +201,45 @@ function uploadCloudState(expectedOverride){
   try{ window.PulseAndroid.saveCloudProgress(json,fp,expected,false); }
   catch(e){ setCloudStatus('error','Could not start cloud sync. Your on-device progress is safe.'); }
 }
+let cloudRefreshFeedback=false;
+function rememberCloudBaseline(remoteFp, localFp=remoteFp){
+  const key=cloudFpKey(cloudUser.uid);
+  try{ localStorage.setItem(key,remoteFp); localStorage.setItem(key+':local',localFp); }catch(e){}
+}
+function refreshCloud(manual=false){
+  if(!nativeCloudAvailable()) return;
+  if(!cloudUser){ if(manual) toast('Sign in under Settings → Sync across devices'); return; }
+  if(cloudStatus==='loading' || cloudStatus==='syncing'){
+    if(manual) toast('Sync already in progress');
+    return;
+  }
+  if(!manual && (document.hidden || !navigator.onLine || cloudConflict)) return;
+  clearTimeout(cloudSaveTimer);
+  cloudRefreshFeedback=manual;
+  if(manual) toast('Checking cloud progress…');
+  setCloudStatus('loading','Checking cloud progress…');
+  try{ window.PulseAndroid.loadCloudProgress(); }
+  catch(e){ setCloudStatus('error','Could not start sync. Your progress stays on this device.'); }
+}
+window.addEventListener('online',()=>refreshCloud());
+document.addEventListener('visibilitychange',()=>{ if(!document.hidden) refreshCloud(); });
+setInterval(()=>refreshCloud(),30000);
+let pullStart=null;
+document.addEventListener('touchstart',e=>{
+  const t=e.touches[0];
+  pullStart=nativeCloudAvailable() && e.touches.length===1 && window.scrollY<=0
+    && !e.target.closest('.sheet, #questionEditor, input, textarea, select') ? {x:t.clientX,y:t.clientY} : null;
+},{passive:true});
+document.addEventListener('touchcancel',()=>{ pullStart=null; },{passive:true});
+document.addEventListener('touchend',e=>{
+  const start=pullStart; pullStart=null;
+  const t=e.changedTouches[0];
+  if(start && t && window.scrollY<=0 && t.clientY-start.y>=85 && Math.abs(t.clientX-start.x)<55) refreshCloud(true);
+},{passive:true});
 function queueCloudSave(){
   if(!nativeCloudAvailable() || !cloudUser || cloudConflict || cloudApplying) return;
   clearTimeout(cloudSaveTimer);
-  cloudSaveTimer=setTimeout(()=>{ if(!cloudConflict) uploadCloudState(); },1300);
+  cloudSaveTimer=setTimeout(()=>{ if(!cloudConflict && cloudStatus!=='loading' && cloudStatus!=='syncing') uploadCloudState(); },1300);
 }
 function parseCloudProgress(json){
   const state=JSON.parse(json);
@@ -244,12 +283,12 @@ function applyCloudProgress(json, fingerprint, keepDevice=false){
   cloudConflict=null; cloudApplying=true;
   try{
     if(keepDevice){ S=merged; save(); }
-    else importProgressJson(mergedJson);
+    else importProgressJson(mergedJson,true);
   }finally{ cloudApplying=false; sheetOpen=keepSheet; }
   // Compare-and-set against the snapshot we actually merged, never force overwrite.
   if(mergedJson!==json) uploadCloudState(fingerprint);
   else{
-    try{ localStorage.setItem(cloudFpKey(cloudUser.uid),fingerprint); }catch(e){}
+    rememberCloudBaseline(fingerprint,localCloudFingerprint(JSON.stringify(S)));
     setCloudStatus('synced','This device matches your Google-account backup.');
   }
 }
@@ -266,13 +305,15 @@ function resolveCloudLoad(json, fingerprint){
   }catch(e){ setCloudStatus('error','Cloud backup could not be verified. Your on-device progress is safe; no cloud data was applied.'); return; }
   const localJson=JSON.stringify(S), localFp=localCloudFingerprint(localJson);
   if(!localFp){ setCloudStatus('error','Could not compare progress. Your on-device progress is safe.'); return; }
-  const lastFp=localStorage.getItem(cloudFpKey(cloudUser.uid))||'';
+  const key=cloudFpKey(cloudUser.uid);
+  const lastFp=localStorage.getItem(key)||'';
+  const lastLocalFp=localStorage.getItem(key+':local')||lastFp;
   if(!hasLocalProgress(S)) { applyCloudProgress(json,fingerprint); return; }
-  if(localFp===fingerprint){
-    localStorage.setItem(cloudFpKey(cloudUser.uid),fingerprint);
+  if(localFp===fingerprint || (localFp===lastLocalFp && fingerprint===lastFp)){
+    rememberCloudBaseline(fingerprint,localFp);
     cloudConflict=null; setCloudStatus('synced','This device matches your Google-account backup.'); return;
   }
-  if(lastFp && localFp===lastFp){ applyCloudProgress(json,fingerprint); return; }
+  if(lastFp && localFp===lastLocalFp){ applyCloudProgress(json,fingerprint); return; }
   if(lastFp && fingerprint===lastFp){ uploadCloudState(); return; }
   cloudConflict={json:json,fingerprint:fingerprint};
   setCloudStatus('conflict','Completed units and flashcards from both devices will be kept. Choose which copy to use for other study data.');
@@ -282,8 +323,8 @@ function cloudAccountMarkup(){
   const statusText=cloudStatusDetail || ({'signed-out':'Not signed in. Your progress stays on this device.',
     checking:'Checking Google account…', loading:'Loading your private progress…', syncing:'Syncing…', synced:'Progress is synced.',
     conflict:'Choose which progress copy to keep.', error:'Sync could not complete. Your on-device progress is safe.'}[cloudStatus]||'');
-  let html='<div class="lbl">Account & sync</div><div class="note cloud-note">'
-    + 'Optional cloud sync for your Android devices. Your questions and local progress still work offline; sync needs internet. Only this signed-in Google account can access its Firebase record.'
+  let html='<div class="lbl">Sync across devices</div><div class="note cloud-note">'
+    + 'Sign in to sync automatically across your Android devices. Pull down from the top of any study page to sync now. Your questions and local progress still work offline; sync needs internet. Only this signed-in Google account can access its Firebase record.'
     + '</div>';
   if(!cloudUser){
     if(cloudStatus!=='signed-out') html+='<div class="note cloud-status" role="status">'+esc(statusText)+'</div>';
@@ -389,7 +430,20 @@ const IV = [10, 1440, 4320, 10080, 23040, 50400, 108000, 230400];
 const IVLABEL = ['10 min','1 day','3 days','7 days','16 days','35 days','75 days','160 days'];
 function srsOf(key){ return S.srs[key] || null; }
 function srsDue(key){ const r = srsOf(key); return r ? r[1] : 0; }
+function revisionDay(){ const d=new Date(); return [d.getFullYear(),d.getMonth()+1,d.getDate()].join('-'); }
+function revisionReviewed(){ return S.revisionToday?.day===revisionDay() ? S.revisionToday.keys : {}; }
+function revisionTarget(){ return [10,20,30,50].includes(prefs().revisionGoal) ? prefs().revisionGoal : 20; }
+function revisionBatch(sid){
+  const reviewed=revisionReviewed();
+  const remaining=Math.max(0,revisionTarget()-Object.keys(reviewed).length);
+  return dueKeys().filter(k=>!reviewed[k] && (!sid || k.startsWith(sid+'#'))).slice(0,Math.min(10,remaining));
+}
 function srsRate(key, grade){
+  if(srsOf(key) && srsDue(key)<=Date.now()){
+    const day=revisionDay();
+    if(S.revisionToday?.day!==day) S.revisionToday={day,keys:{}};
+    S.revisionToday.keys[key]=true;
+  }
   let box = srsOf(key) ? srsOf(key)[0] : 0;
   if (grade==='again') box = 0;
   else if (grade==='hard') box = Math.max(0, box-1);
@@ -672,10 +726,10 @@ function viewHome(){
       + '<span class="tt"><b>'+esc(u[2])+'</b><span>Continue · '+esc(s.name)+' · '+u[6]+' questions left</span></span>'
       + '<span class="rt"><svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M9 5l7 7-7 7"/></svg></span></button>';
   }
-  const dueN = dueKeys().length;
+  const dueN = revisionBatch().length;
   const dueCard = dueN ? '<button class="subcard" data-srs-drill="1" style="border-color:#E8DCC6;background:#FFFDF7">'
     + '<span class="ico" style="background:var(--accA1)">\u21bb</span>'
-    + '<span class="tt"><b>'+dueN+' due for revision</b><span>Spaced revision \u00b7 tap to revise now</span></span>'
+    + '<span class="tt"><b>'+dueN+' in your next review set</b><span>Spaced revision \u00b7 tap to revise now</span></span>'
     + '<span class="rt"><svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M9 5l7 7-7 7"/></svg></span></button>' : '';
   const t = todayStats(), goal = prefs().goal || 50;
   const qd = qotdKey(), qsub = subjectById(qd.sid);
@@ -1002,6 +1056,7 @@ function startUnit(s, i, shuffle){
   go({v:'quiz'});
 }
 function startDrill(s, count, mode, keys){
+  if(mode==='srs' && !keys?.length){ toast('No more scheduled reviews in this set'); return; }
   let items = [];
   if (keys && keys.length){
     items = keys.map(k=>{ const p=k.split('#'); return {s:p[0], q:+p[1], u:null}; });
@@ -1374,17 +1429,9 @@ function viewResults(){
 
 /* ================= REVIEW TAB ================= */
 function viewReview(){
-  const due = dueKeys(), up = upcomingCount();
+  const due = dueKeys(), up = upcomingCount(), batch=revisionBatch().length;
   const wrongs = Object.keys(S.wrong), flags = Object.keys(S.flags);
   const tracked = Object.keys(S.srs);
-  const barDays = [];
-  for(let d=0; d<7; d++){
-    const start = new Date(); start.setHours(0,0,0,0);
-    const s0 = start.getTime() + d*86400000, s1 = s0 + 86400000;
-    barDays.push(tracked.filter(k=>S.srs[k][1] >= s0 && S.srs[k][1] < s1).length);
-  }
-  const maxBar = Math.max(1, ...barDays);
-  const labels = ['today','+1','+2','+3','+4','+5','+6'];
   const bySub = SUBJECTS.map(s=>{
     const nm = s.name;
     const w = wrongs.filter(k=>k.indexOf(s.id+'#')===0).length;
@@ -1395,19 +1442,17 @@ function viewReview(){
   return '<div class="view">'
     + '<div class="duecard">'
       + '<div class="k">SPACED REVISION</div>'
-      + '<h3>'+(due.length ? due.length+' question'+(due.length>1?'s':'')+' due now' : 'Nothing due right now')+'</h3>'
+      + '<h3>'+(batch ? 'Your next '+batch+' reviews' : due.length ? 'You can stop here for today' : 'Nothing due right now')+'</h3>'
       + '<div class="row">'
-        + '<div><b>'+due.length+'</b><span>Due now</span></div>'
+        + '<div><b>'+Object.keys(revisionReviewed()).length+' / '+revisionTarget()+'</b><span>Reviewed today</span></div>'
+        + '<div><b>'+due.length+'</b><span>Waiting</span></div>'
         + '<div><b>'+up+'</b><span>Today+</span></div>'
         + '<div><b>'+num(tracked.length)+'</b><span>Rotation</span></div>'
-        + '<div><b>'+Object.keys(S.done).length+'</b><span>Mastered</span></div>'
       + '</div>'
       + '<div class="btns">'
-        + (due.length ? '<button class="btn gold full" data-srs-drill="1">Revise '+due.length+' due now</button>' : '')
-        + '<button class="btn ghost full" data-srs-all="1">Practise everything in rotation</button>'
+        + (batch ? '<button class="btn gold full" data-srs-drill="1">Start '+batch+' reviews</button>' : '')
+        + '<button class="btn ghost full" data-srs-all="1">Optional: practise 10 from rotation</button>'
       + '</div>'
-      + '<div class="bars">'+barDays.map((n,i)=>'<i class="'+(n?'has':'')+'" style="height:'+Math.max(5,Math.round(52*n/maxBar))+'px" title="'+n+' due"></i>').join('')+'</div>'
-      + '<div class="barlabel">'+labels.map(l=>'<span>'+l+'</span>').join('')+'</div>'
     + '</div>'
 
     + '<div class="sechead"><i style="background:var(--red)"></i><h2>Mistakes review</h2><em>'+wrongs.length+' saved</em></div>'
@@ -1430,7 +1475,7 @@ function viewReview(){
     + '<div class="btns" style="margin-top:0">'
       + '<button class="btn full" data-cards="wrong"'+(Object.keys(S.wrong).length?'':' disabled')+'>Cards from mistakes · '+Object.keys(S.wrong).length+'</button>'
       + '<button class="btn full" data-cards="flags"'+(Object.keys(S.flags).length?'':' disabled')+'>Cards from starred · '+Object.keys(S.flags).length+'</button>'
-      + '<button class="btn full" data-cards="srs"'+(dueKeys().length?'':' disabled')+'>Cards due now · '+dueKeys().length+'</button>'
+      + '<button class="btn full" data-cards="srs"'+(batch?'':' disabled')+'>Next review cards · '+batch+'</button>'
     + '</div>'
     + '<div class="sechead"><i style="background:var(--red)"></i><h2>Weakest units</h2><em>'+(weakUnits(99).length)+' tracked</em></div>'
     + (weakUnits(5).length ? '<div class="list">'+weakUnits(5).map(w=>
@@ -1448,7 +1493,7 @@ function viewReview(){
             + '<button class="del" data-note-del="'+k+'" aria-label="Delete note">\u00d7</button></div>';
         }).join('')+'</div>'
       : '<div class="note">Write a note on any question while solving \u2014 it shows up here and inside your backup file.</div>')
-    + '<div class="note">How revision works: every answered question is scheduled on an expanding interval — the four buttons under each answer set when you will see it again (Again → 10 min, Good → next step, Easy → skip ahead). Wrong answers are also collected under Mistakes until you clear them.</div>'
+    + '<div class="note">Start with the oldest due questions, 10 at a time. The daily revision target is separate from your study goal and can be changed in Settings. Unreviewed questions keep their schedules and roll forward; you don’t need to clear the waiting list.</div>'
   + '</div>';
 }
 function viewProgress(){
@@ -1490,7 +1535,7 @@ function viewRevSub(s){
       + '<span class="tt"><b>'+esc(s.name)+'</b><span>'+due.length+' due · '+wrongs.length+' mistakes · '+flags.length+' starred</span></span>'
     + '</div>'
     + '<div class="btns">'
-      + (due.length?'<button class="btn gold full" data-sub-srs="'+s.id+'">Revise '+due.length+' due</button>':'')
+      + (revisionBatch(s.id).length?'<button class="btn gold full" data-sub-srs="'+s.id+'">Revise '+revisionBatch(s.id).length+'</button>':'')
       + (wrongs.length?'<button class="btn maroon full" data-sub-review="'+s.id+'|wrong">Mistakes</button>':'')
       + (flags.length?'<button class="btn full" data-sub-review="'+s.id+'|flags">Starred</button>':'')
     + '</div>'
@@ -1787,6 +1832,10 @@ function settingsSheet(){
     + '<div class="seg">'+[25,50,100,200].map(n=>
         '<button class="'+((p.goal||50)===n?'on':'')+'" data-set-goal="'+n+'">'+n+' Q</button>').join('')+'</div>'
 
+    + '<div class="lbl">Daily spaced revision target</div>'
+    + '<div class="seg">'+[10,20,30,50].map(n=>
+        '<button class="'+(revisionTarget()===n?'on':'')+'" data-revision-goal="'+n+'">'+n+'</button>').join('')+'</div>'
+    + '<div class="note">Due questions are offered in sets of up to 10. The rest can wait.</div>'
     + '<div class="lbl">Feedback</div>'
     + '<div class="seg"><button class="'+(p.haptics?'on':'')+'" data-haptics="1">Vibration '+(p.haptics?'on':'off')+'</button></div>'
 
@@ -1796,7 +1845,8 @@ function settingsSheet(){
     + '<div class="seg"><button class="'+(p.recallFirst?'on':'')+'" data-set-recall="1">Recall before options '+(p.recallFirst?'on':'off')+'</button></div>'
     + '<div class="note" style="margin-top:8px">Harder practice: think of your answer before revealing choices. Mock tests keep options visible.</div>'
 
-    + '<div class="lbl">Data</div>'
+    + '<div class="lbl">Backup & restore</div>'
+    + '<div class="note">Save a separate JSON file or restore one. Backups do not sync between devices.</div>'
     + '<div class="btns" style="margin-top:0">'
       + '<button class="btn full" data-export="1">Download progress backup</button>'
       + '<button class="btn full" data-import-file="1">Restore from backup</button>'
@@ -1826,18 +1876,27 @@ function exportProgress(){
     toast('Backup downloaded');
   }catch(e){ toast('Download not supported here'); }
 }
-function importProgressJson(json){
-    if(editDraft)closeQuestionEditor(true);
+function importProgressJson(json, preservePage=false){
+    if(editDraft && !preservePage)closeQuestionEditor(true);
     try{
       const o = JSON.parse(json);
       if (!o || typeof o !== 'object' || !o.done || typeof o.done!=='object' || Array.isArray(o.done)
           || !o.wrong || typeof o.wrong!=='object' || Array.isArray(o.wrong)
           || !o.srs || typeof o.srs!=='object' || Array.isArray(o.srs)
           || typeof o.xp!=='number') throw new Error('bad');
+      const previous=S;
       S = Object.assign({}, DEFAULT, o, {done:o.done||{}, wrong:o.wrong||{}, flags:o.flags||{}, srs:o.srs||{},
         log:o.log||{}, subStats:o.subStats||{}, tests:o.tests||[], notes:o.notes||{}, edits:cleanEdits(o.edits), unitStats:o.unitStats||{},
         time:o.time||{}, pace:o.pace||{n:0,ms:0},
         prefs:Object.assign({}, DEFAULT.prefs, o.prefs||{})});
+      if(preservePage){
+        // Keep an open quiz/card session and navigation when refreshing progress.
+        if(['quiz','cards','results','cardsdone'].includes(cur().v)) for(const key of ['active','activeCards','resumeMode']){
+          if(Object.prototype.hasOwnProperty.call(previous,key)) S[key]=previous[key];
+          else delete S[key];
+        }
+        save(); applyPrefs(); render(); return;
+      }
       run=null; cardRun=null; save(); applyPrefs(); sheetOpen = false; tab='subjects';
       if(!restoreActive() && !restoreCards()) nav=[{v:'home'}];
       render();
@@ -1851,7 +1910,7 @@ function importProgressFile(file){
   fr.readAsText(file);
 }
 // The Android package uses a system document picker, not a WebView file input.
-window.PulseNativeImport = importProgressJson;
+window.PulseNativeImport = json=>importProgressJson(json);
 window.PulseNativeBack = function(){
   if(editDraft){closeQuestionEditor(false);return true;}
   if(sheetOpen){ sheetOpen=false; render(); return true; }
@@ -1916,6 +1975,8 @@ document.addEventListener('click', e=>{
   const st2 = t.closest('[data-set-theme]'); if (st2){ setPref('theme', st2.dataset.setTheme); return; }
   const sa = t.closest('[data-set-accent]'); if (sa){ setPref('accent', sa.dataset.setAccent); return; }
   const sf = t.closest('[data-set-fs]'); if (sf){ setPref('fs', +sf.dataset.setFs); return; }
+  const revisionGoal=t.closest('[data-revision-goal]');
+  if(revisionGoal){ setPref('revisionGoal',+revisionGoal.dataset.revisionGoal); return; }
   const sg = t.closest('[data-set-goal]'); if (sg){ setPref('goal', +sg.dataset.setGoal); return; }
   if (t.closest('[data-haptics]')){ setPref('haptics', !prefs().haptics); return; }
   if (t.closest('[data-set-recall]')){ setPref('recallFirst', !prefs().recallFirst); return; }
@@ -1929,7 +1990,7 @@ document.addEventListener('click', e=>{
     if(nativeCloudAvailable()) window.PulseAndroid.signOutGoogle();
     return;
   }
-  if (t.closest('[data-cloud-sync]')){ uploadCloudState(); return; }
+  if (t.closest('[data-cloud-sync]')){ refreshCloud(true); return; }
   if (t.closest('[data-cloud-use]')){
     if(cloudConflict) applyCloudProgress(cloudConflict.json,cloudConflict.fingerprint);
     return;
@@ -1954,7 +2015,8 @@ document.addEventListener('click', e=>{
   const cd = t.closest('[data-cards]');
   if (cd){
     const m = cd.dataset.cards;
-    const keys = m==='wrong' ? Object.keys(S.wrong) : m==='flags' ? Object.keys(S.flags) : dueKeys();
+    const keys = m==='wrong' ? Object.keys(S.wrong) : m==='flags' ? Object.keys(S.flags) : revisionBatch();
+    if(!keys.length) return;
     startCards(keys, m==='wrong' ? 'Cards from mistakes' : m==='flags' ? 'Cards from starred' : 'Cards due now');
     return;
   }
@@ -2066,15 +2128,15 @@ document.addEventListener('click', e=>{
     if(keys.length) startDrill(s,0,'wrong',keys);
     return;
   }
-  if (t.closest('[data-srs-drill]')){ startDrill(null, 0, 'srs', dueKeys()); return; }
-  if (t.closest('[data-srs-all]')){ startDrill(null, 0, 'srs', Object.keys(S.srs)); return; }
+  if (t.closest('[data-srs-drill]')){ startDrill(null, 0, 'srs', revisionBatch()); return; }
+  if (t.closest('[data-srs-all]')){ startDrill(null, 0, 'srs', Object.keys(S.srs).sort((a,b)=>srsDue(a)-srsDue(b)).slice(0,10)); return; }
   const sr = t.closest('[data-review]'); if (sr){
     const m = sr.dataset.review;
     const keys = m==='wrong' ? Object.keys(S.wrong) : m==='flags' ? Object.keys(S.flags)
       : Object.keys(S.wrong).concat(Object.keys(S.flags)).filter((x,i,a)=>a.indexOf(x)===i);
     startDrill(null, 0, m, keys); return;
   }
-  const ss = t.closest('[data-sub-srs]'); if (ss){ const id=ss.dataset.subSrs; startDrill(subjectById(id),0,'srs',dueKeys().filter(k=>k.indexOf(id+'#')===0)); return; }
+  const ss = t.closest('[data-sub-srs]'); if (ss){ const id=ss.dataset.subSrs; startDrill(subjectById(id),0,'srs',revisionBatch(id)); return; }
   const srv = t.closest('[data-sub-review]');
   if (srv){ const p = srv.dataset.subReview.split('|'), id=p[0], m=p[1];
     const keys = Object.keys(m==='wrong'?S.wrong:S.flags).filter(k=>k.indexOf(id+'#')===0);
@@ -2184,7 +2246,7 @@ window.PulseNativeAuthChanged = function(userJson){
   let user=null;
   try{ user=typeof userJson==='string' ? JSON.parse(userJson||'null') : userJson; }catch(e){}
   if(!user || !user.uid){
-    clearTimeout(cloudSaveTimer); cloudUser=null; cloudConflict=null; cloudStatus='signed-out';
+    clearTimeout(cloudSaveTimer); cloudRefreshFeedback=false; cloudUser=null; cloudConflict=null; cloudStatus='signed-out';
     cloudStatusDetail='Not signed in. Your progress stays on this device.';
     if(sheetOpen) render();
     return;
@@ -2207,8 +2269,9 @@ window.PulseNativeCloudConflict = function(json,fingerprint,uid){
 };
 window.PulseNativeCloudSyncComplete = function(fingerprint,uid){
   if(!cloudUser || cloudUser.uid!==String(uid||'') || !fingerprint) return;
-  try{ localStorage.setItem(cloudFpKey(cloudUser.uid),String(fingerprint)); }catch(e){}
+  rememberCloudBaseline(String(fingerprint));
   cloudConflict=null; setCloudStatus('synced','Progress is synced to your Google account.');
+  if(localCloudFingerprint(JSON.stringify(S))!==fingerprint) queueCloudSave();
 };
 window.PulseNativeCloudError = function(code,uid){
   if(uid && (!cloudUser || cloudUser.uid!==String(uid))) return;
@@ -2226,7 +2289,7 @@ window.PulseNativeCloudError = function(code,uid){
 applyPrefs();
 const __resumed = S.resumeMode==='cards' ? (restoreCards() || restoreActive()) : (restoreActive() || restoreCards());
 window.__pulse = { get run(){return run;}, get cardRun(){return cardRun;}, ACCENTS, applyPrefs, get prefs(){return prefs();}, setPref, heatmapHtml, get S(){return S;}, get nav(){return nav;}, set nav(v){nav=v;},
-  BANK, SUBJECTS, startUnit, startDrill, startCards, cardsNextIdx, getOptOrder, shuffleEnabled, dueKeys, render,
+  BANK, SUBJECTS, startUnit, startDrill, startCards, cardsNextIdx, getOptOrder, shuffleEnabled, dueKeys, revisionBatch, srsRate, render,
   richKind, isRichQ, fillMatches, matchFilled, matchCorrect, matchKey, correctAnswerText, chosenAnswerText, qMeta,
   orderSensitive, get tab(){return tab;}, setTab };
 

@@ -27,12 +27,11 @@ offline native-bridge smoke test. This is not Android-device testing.
 
 ## Android release: GitHub Actions signing path
 
-**Current source target: 1.9 / versionCode 10.** Cloud sync now keeps completed
-units and flashcards from both Android devices when restoring or resolving a
-conflict. The simulated Android bridge suite passed; physical-device sync has
-not been tested. The checked-in APK does not contain this fix until the signed
-GitHub Actions build completes. Install the signed update over the existing app
-on both devices rather than uninstalling.
+**Current source target: 1.10 / versionCode 11.** Adds foreground/reconnect
+sync, pull-down refresh, a separate backup section and paced spaced revision
+(default 20 daily reviews, 10 per set). Simulated Android bridge tests cover the
+reconnect and gesture; physical-device sync has not been tested. The checked-in
+APK does not contain these changes until the signed GitHub Actions build completes.
 
 Historical 1.6 / code 7 build details follow:
 

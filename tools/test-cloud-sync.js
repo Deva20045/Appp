@@ -33,6 +33,28 @@ const assert=require('assert');
   await p.evaluate(()=>window.PulseNativeCloudSyncComplete(window.__lastCloudWrite.fingerprint,'test-user'));
   assert((await p.textContent('.cloud-status')).includes('synced'),'successful sync status is shown');
   console.log('PASS Android-only sign-in controls and first-device upload');
+  await p.evaluate(()=>{
+    window.__loadCalled=false;
+    window.dispatchEvent(new Event('online'));
+  });
+  assert(await p.evaluate(()=>window.__loadCalled),'reconnect reads cloud even without a local edit');
+  await p.evaluate(()=>{
+    const {json,fingerprint}=window.__lastCloudWrite;
+    window.PulseNativeCloudLoaded(json,fingerprint,'test-user');
+  });
+  await p.click('[data-close-sheet]');
+  await p.evaluate(()=>{
+    window.__loadCalled=false;
+    const target=document.getElementById('top');
+    const start=new Event('touchstart',{bubbles:true});
+    Object.defineProperty(start,'touches',{value:[{clientX:50,clientY:25}]});
+    target.dispatchEvent(start);
+    const end=new Event('touchend',{bubbles:true});
+    Object.defineProperty(end,'changedTouches',{value:[{clientX:55,clientY:140}]});
+    target.dispatchEvent(end);
+  });
+  assert(await p.evaluate(()=>window.__loadCalled),'pulling down at the top requests cloud refresh');
+  console.log('PASS reconnect and pull-down refresh');
   await b.close();
 
   const b2=await chromium.launch(launchOptions());
@@ -96,6 +118,23 @@ const assert=require('assert');
   const p3=await b2.newPage(); p3.on('pageerror',e=>errors.push(e.message));
   await p3.goto(HTML); await p3.waitForTimeout(300); await p3.click('[data-gear]');
   assert.equal(await p3.locator('[data-google-signin]').count(),0,'browser/web version does not expose account login');
+  const revision=await p3.evaluate(()=>{
+    const {S,revisionBatch,srsRate,SUBJECTS}=window.__pulse;
+    const id=SUBJECTS[0].id, now=Date.now();
+    for(let i=0;i<40;i++) S.srs[id+'#'+i]=[0,now-100000+i];
+    const first=revisionBatch();
+    for(const key of first) srsRate(key,'good');
+    const second=revisionBatch(id);
+    for(const key of second) srsRate(key,'good');
+    return {first,second,after:revisionBatch(),scheduled:Object.keys(S.srs).length};
+  });
+  assert.equal(revision.first.length,10);
+  assert(revision.first[0].endsWith('#0'),'oldest due question goes first');
+  assert.equal(revision.second.length,10);
+  assert(revision.second[0].endsWith('#10'),'the next batch advances past reviewed questions');
+  assert.equal(revision.after.length,0,'daily target stops the standard queue after 20 unique reviews');
+  assert.equal(revision.scheduled,40,'waiting questions stay scheduled');
+  console.log('PASS spaced revision batches and shared daily target');
   assert.deepEqual(errors,[],'no browser-side errors');
   console.log('PASS cloud restore and both conflict choices preserve completions; stale account callbacks are ignored');
   await b2.close();
