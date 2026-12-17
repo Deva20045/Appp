@@ -7,7 +7,7 @@ only in the Android app's Settings. When signed in and online, the native Fireba
 SDK syncs the user's progress to Firestore. The WebView itself remains network
 blocked.
 
-Package: `com.deva20045.pulsembbs` · current source release: **1.6 / versionCode 7**.
+Package: `com.deva20045.pulsembbs` · current source release: **1.8 / versionCode 9**.
 The app requests `INTERNET` only for native Firebase Authentication/Firestore,
 plus the existing `VIBRATE` and `ACCESS_NETWORK_STATE` permissions.
 
@@ -72,8 +72,8 @@ cd tools/apk
 ./build.sh
 ```
 
-The output is `PULSE-MBBS-offline.apk` in the repository root. It is version 1.6 /
-code 7, so it upgrades 1.5 and earlier versions in place when signed with the original key. The source
+The output is `PULSE-MBBS-offline.apk` in the repository root. It is version 1.8 /
+code 9, so it upgrades earlier versions in place when signed with the original key. The source
 manifest and the build use the same version.
 
 ## Progress backups
