@@ -38,6 +38,7 @@ import com.google.firebase.firestore.DocumentSnapshot;
 import com.google.firebase.firestore.FieldValue;
 import com.google.firebase.firestore.FirebaseFirestore;
 import com.google.firebase.firestore.FirebaseFirestoreException;
+import com.google.firebase.firestore.Source;
 
 import org.json.JSONObject;
 
@@ -227,7 +228,7 @@ public final class MainActivity extends Activity {
             FirebaseUser user = auth == null ? null : auth.getCurrentUser();
             if (user == null || firestore == null) { notifyJsError("auth"); return; }
             final String uid = user.getUid();
-            progressDocument(uid).get()
+            progressDocument(uid).get(Source.SERVER)
                 .addOnSuccessListener(snapshot -> {
                     if (snapshot == null || !snapshot.exists()) { notifyJsCloudLoaded(uid, "", ""); return; }
                     String payload = snapshot.getString("payload");
