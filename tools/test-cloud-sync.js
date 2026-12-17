@@ -46,8 +46,8 @@ const assert=require('assert');
   });
   await p2.goto(HTML); await p2.waitForTimeout(400);
   await p2.click('[data-gear]');
-  await p2.evaluate(()=>{window.__pulse.S.xp=17;});
-  const remote=await p2.evaluate(()=>{const s=JSON.parse(JSON.stringify(window.__pulse.S));s.xp=42;return JSON.stringify(s);});
+  await p2.evaluate(()=>{const s=window.__pulse.S; s.xp=17; s.done={phone:{r:3,t:3}, shared:{r:4,t:5}}; s.cardsDone={phone:{ts:1}};});
+  const remote=await p2.evaluate(()=>{const s=JSON.parse(JSON.stringify(window.__pulse.S));s.xp=42;s.done={tablet:{r:2,t:2},shared:{r:1,t:5}};s.cardsDone={tablet:{ts:2}};return JSON.stringify(s);});
   const fp=await p2.evaluate(s=>window.PulseAndroid.progressFingerprint(s),remote);
   await p2.evaluate(()=>window.PulseNativeAuthChanged(JSON.stringify({uid:'conflict-user',email:'test@example.com'})));
   await p2.evaluate(({remote})=>window.PulseNativeCloudLoaded(remote,'incorrect-fingerprint','conflict-user'),{remote});
@@ -58,6 +58,33 @@ const assert=require('assert');
   assert(await p2.isVisible('[data-cloud-keep]'),'conflict offers to keep this device');
   await p2.click('[data-cloud-use]');
   assert.equal(await p2.evaluate(()=>window.__pulse.S.xp),42,'choosing cloud restores its progress');
+  const merged=await p2.evaluate(()=>window.__lastCloudWrite);
+  assert.equal(merged.expected,fp,'merge uses the verified cloud snapshot as its write precondition');
+  assert.equal(merged.force,false,'merge cannot overwrite a concurrent write');
+  const state=JSON.parse(merged.json);
+  assert.deepEqual(Object.keys(state.done).sort(),['phone','shared','tablet']);
+  assert.equal(state.done.shared.r,4,'better completion score survives');
+  assert.deepEqual(Object.keys(state.cardsDone).sort(),['phone','tablet']);
+  await p2.evaluate(({remote,fp})=>{
+    // Simulate a device that was already fully synced when another device
+    // replaced the cloud snapshot with an older copy missing its completions.
+    const uid='conflict-user';
+    window.PulseNativeCloudSyncComplete(window.PulseAndroid.progressFingerprint(JSON.stringify(window.__pulse.S)),uid);
+    window.PulseNativeCloudLoaded(remote,fp,uid);
+  },{remote,fp});
+  assert(await p2.evaluate(()=>!!window.__pulse.S.done.phone),'automatic cloud restore keeps local completion');
+  assert.equal(await p2.evaluate(()=>window.__lastCloudWrite.expected),fp);
+  await p2.evaluate(({remote,fp})=>{
+    window.__pulse.S.xp=73;
+    window.__pulse.S.done={phone:{r:3,t:3}};
+    window.PulseNativeCloudConflict(remote,fp,'conflict-user');
+  },{remote,fp});
+  await p2.click('[data-cloud-keep]');
+  const kept=await p2.evaluate(()=>window.__lastCloudWrite);
+  assert.equal(JSON.parse(kept.json).xp,73,'keep-device choice keeps other local data');
+  assert(JSON.parse(kept.json).done.tablet,'keep-device choice also retains cloud completions');
+  assert.equal(kept.expected,fp);
+  assert.equal(kept.force,false);
   await p2.evaluate(({remote,fp})=>{
     window.__pulse.S.xp=99;
     window.PulseNativeAuthChanged('null');
@@ -70,6 +97,6 @@ const assert=require('assert');
   await p3.goto(HTML); await p3.waitForTimeout(300); await p3.click('[data-gear]');
   assert.equal(await p3.locator('[data-google-signin]').count(),0,'browser/web version does not expose account login');
   assert.deepEqual(errors,[],'no browser-side errors');
-  console.log('PASS conflict choice, cloud restore, and Android-only account UI');
+  console.log('PASS cloud restore and both conflict choices preserve completions; stale account callbacks are ignored');
   await b2.close();
 })().catch(e=>{console.error('FAIL',e);process.exit(1);});

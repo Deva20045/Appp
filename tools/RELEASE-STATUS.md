@@ -27,11 +27,12 @@ offline native-bridge smoke test. This is not Android-device testing.
 
 ## Android release: GitHub Actions signing path
 
-**Current target: 1.8 / versionCode 9.** The user reported Android 13 rejects the
-APK while an installed copy shows Version 1.7. The prior main-branch APK was 1.6/code 7,
-which Android treats as a downgrade. The next signed build uses code 9 to upgrade
-without uninstalling and losing local progress. Await the linked workflow run before
-distributing the new APK.
+**Current source target: 1.9 / versionCode 10.** Cloud sync now keeps completed
+units and flashcards from both Android devices when restoring or resolving a
+conflict. The simulated Android bridge suite passed; physical-device sync has
+not been tested. The checked-in APK does not contain this fix until the signed
+GitHub Actions build completes. Install the signed update over the existing app
+on both devices rather than uninstalling.
 
 Historical 1.6 / code 7 build details follow:
 
