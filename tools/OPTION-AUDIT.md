@@ -3,9 +3,9 @@
 Read-only audit of `tools/bank.json`, 2026-12-15. Re-run with `python3 tools/audit-options.py`.
 
 - MCQs: **49,155** (fill/matching excluded).
-- Correct answer first: **27,757 / 49,155 (56.5%)**.
-- Correct answer is a longest option, including ties: **27,152 (55.2%)**.
-- Correct answer is uniquely longest: **19,648 (40.0%)**.
+- Correct answer first: **26,371 / 49,155 (53.6%)**.
+- Correct answer is a longest option, including ties: **27,155 (55.2%)**.
+- Correct answer is uniquely longest: **19,651 (40.0%)**.
 - Length is measured in stored text characters, not rendered line count.
 - Invalid MCQ option/key structures: **0**.
 
@@ -15,7 +15,7 @@ Read-only audit of `tools/bank.json`, 2026-12-15. Re-run with `python3 tools/aud
 | medv2 | 3,429 | 28.6% | 60.6% | 51.0% |
 | medv3 | 5,373 | 27.2% | 54.8% | 24.9% |
 | peds | 6,445 | 26.4% | 50.9% | 35.7% |
-| obg | 2,710 | 76.2% | 66.2% | 51.9% |
+| obg | 2,710 | 25.0% | 66.3% | 52.0% |
 | gyne | 4,947 | 25.3% | 46.9% | 31.4% |
 | pharm | 5,371 | 98.7% | 47.6% | 37.9% |
 | surg | 9,661 | 96.0% | 57.0% | 47.6% |

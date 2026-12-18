@@ -59,8 +59,9 @@ const assert=require('assert');
   assert.equal(await p.locator('.chrow').count(),15,'15 aneesh chapters');
   console.log('PASS Aneesh chapters');
 
-  // search hits a gyne question
-  await p.evaluate(()=>window.__pulse.setTab('search'));await p.waitForTimeout(200);
+  // search hits a gyne question (search is a nav view opened via the header button,
+  // not a tab: setTab('search') would fall through to the mock-test view)
+  await p.click('[data-search-open]');await p.waitForTimeout(200);
   await p.fill('#sq','Barr bodies');
   await p.waitForFunction(()=>document.getElementById('app').textContent.includes('Barr bodies'),null,{timeout:4000});
   assert((await p.textContent('#app')).includes('Gyne'),'search result attributed to Gyne');
