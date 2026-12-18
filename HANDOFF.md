@@ -52,6 +52,35 @@ build repository. `tools/RELEASE-STATUS.md` contains the corrected build path.
 - `tools/prepare-web-release.py` produces `PULSE-MBBS-web-update.zip` with offline HTML, release status, audit, revision provenance and checksums. It **excludes APKs and signing material**.
 - `tools/RELEASE-STATUS.md` lists the remaining blockers and next steps. GitHub API confirms `Deva20045/MBBS` Pages uses `main` at `/`; this checkout is `Deva20045/Appp` and session work is restricted to its current branch, so no deployment to MBBS was attempted. Do not publish a substitute Appp site. Original signing files and Android toolchain remain absent. No commit/push/PR/release made.
 
+## Obs (Obstetrics) re-audit — 2026-12-18 (not published / APK not rebuilt)
+
+User: "Obs in this app need serious re audit because question and options are very bad, dont remove any question."
+Zero questions removed; counts stay **12 subjects / 4,800 units / 49,709 questions** (obg: 24 ch / 342 u / 2,710 q).
+
+- **Read-only audit**: `python3 tools/audit-obg.py > tools/OBS-AUDIT.md` (all defect detectors now report **0**).
+- **Editorial overlay**: `tools/reframe_obg_questions.py` → `tools/obg-question-revisions.json` (2,174 recorded
+  question changes: 631 text + 1,543 rotation-only; baseline sha `d3001d8c…` = revised gyne bank, revised sha
+  `53b281b3…` = current bank). Bank content changed **only** through this manifest — same precedent as gyne/options.
+  Fixes: "Fill up: " label prefixes (333), truncated/duplicated fill-up stems, true/false dash-fragment stems (101),
+  scenario "Advise that … is the correct …" option wrappers (52), notes-boilerplate options (65), section-title
+  option prefixes (20), 175 hand-reconstructed broken stems (garbled scenario prefixes, truncated match-table left
+  items, mid-sentence starts), 22 hand-rebuilt option sets, and spread the always-first correct answer to
+  ~25% first-position (Fisher–Yates already shuffles display; this fixes stored order). Explanations, pages,
+  sections, formats, answer keys (text) and all other subjects are byte-identical to before.
+- **Verification** (all green): reverting the manifest reproduces git-HEAD `bank.json` byte-for-byte; every
+  answer-text change is explained by a recorded text category; rotation-only option multisets preserved;
+  `python3 tools/test-option-revisions.py` now chains all three overlays
+  (option-revisions → gyne → obg) to the pristine baseline (PASS obg: 2,174 changes, exact baseline reconstruction).
+- Browser suites + smoke rerun green after reassembly
+  (`test-ui`, `test-new-content`, `test-rich-questions`, `test-cloud-sync`, `test-study-upgrade`, `smoke-android-js`).
+  `tools/test-new-content.js` search step was repaired: it called `setTab('search')`, but the app's `setTab` only
+  handles subjects/review/progress and falls through to the mock view — it now clicks `[data-search-open]`
+  (the test failed identically on pristine HEAD, i.e. it was a stale test, not a regression).
+- Reassembled `index.html` (`python3 tools/app/assemble.py pulse-mbbs.html && cp pulse-mbbs.html index.html`).
+  **No commit/push/PR/publish/APK rebuild in this session without explicit user consent.**
+- Medical correctness and distractor plausibility remain a source-checked clinical pass (out of scope here);
+  `tools/OPTION-AUDIT.md` regenerated (`python3 tools/audit-options.py`) — obg first-correct now 25.0%.
+
 ## 1. What exists today
 
 - **Offline single-file web app**: `index.html` (19.1 MB) — 12 subjects, 3,665→**4,800 units**, **49,709 questions**, Subject→Chapter→Unit, quiz, mistakes/spaced Review tab, focus timer, notes, mock tests, flashcards, Light/Dark + accent themes, fully offline (fonts embedded).
@@ -117,6 +146,10 @@ tools/test-rich-questions.js   regression: fill/match payloads, grading, mock lo
 tools/restore_rich_questions.py  idempotent: restores fill/match payloads into bank slot 7
 tools/recover_context.py       re-injects stem/pairs into bank from original subject pages
 tools/import_new_subjects.py   idempotent importer for medv1/gyne/aneesh from tools/sources
+tools/audit-obg.py             read-only Obs defect audit → tools/OBS-AUDIT.md (all detectors 0)
+tools/reframe_obg_questions.py Obs editorial fixes → tools/obg-question-revisions.json (recorded overlay)
+tools/obg-question-revisions.json  2,174-change Obs manifest; full before/after, revert restores git baseline
+tools/OBS-AUDIT.md             Obs audit report (inventory, cue metrics, defect table, boundary)
 tools/context-recovery-report.json   audit of the peds recovery run
 tools/sources/                 source material: *-app.html (repo-published apps),
                                {medv1,aneesh,gyne}-data.json (extracted chapter data),
